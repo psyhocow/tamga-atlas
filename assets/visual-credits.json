@@ -1,0 +1,96 @@
+{
+  "photos": [
+    {
+      "file": "assets/photos/tanbaly-sun-figure.webp",
+      "title": "Sun God at Tamgaly Petroglyphs.jpg",
+      "site": "Tanbaly (Tamgaly)",
+      "caption": "Sun-headed figure at Tanbaly, Kazakhstan",
+      "author": "Tokatosha",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sun_God_at_Tamgaly_Petroglyphs.jpg",
+      "changes": "Resized and converted to WebP; no content alterations.",
+      "width": 666,
+      "height": 1000
+    },
+    {
+      "file": "assets/photos/tanbaly-human-figures.webp",
+      "title": "Tamgaly Petroglyphs Human Figures Kazakhstan.jpg",
+      "site": "Tanbaly (Tamgaly)",
+      "caption": "Human figures at Tanbaly, Kazakhstan",
+      "author": "Tokatosha",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tamgaly_Petroglyphs_Human_Figures_Kazakhstan.jpg",
+      "changes": "Resized and converted to WebP; no content alterations.",
+      "width": 1100,
+      "height": 733
+    },
+    {
+      "file": "assets/photos/tanbaly-main.webp",
+      "title": "Tamgaly main petroglyph.jpg",
+      "site": "Tanbaly (Tamgaly)",
+      "caption": "Rock-art panel at Tanbaly, Kazakhstan",
+      "author": "Stomac",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tamgaly_main_petroglyph.jpg",
+      "changes": "Resized and converted to WebP; no content alterations.",
+      "width": 1100,
+      "height": 411
+    },
+    {
+      "file": "assets/photos/terekty-aulie-licensed.webp",
+      "title": "Terekti-Aulie 1.jpg",
+      "site": "terekty-aulie",
+      "caption": "Terekty Aulie rock art, Kazakhstan",
+      "author": "Yakov Fedorov",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Terekti-Aulie_1.jpg",
+      "changes": "Resized and converted to WebP; no content alterations.",
+      "width": 1100,
+      "height": 734
+    },
+    {
+      "file": "assets/photos/arpaozen-licensed.webp",
+      "title": "Петроглифы Арпаозен крупно.jpg",
+      "site": "arpaozen",
+      "caption": "Arpaozen petroglyphs, Kazakhstan",
+      "author": "Coopypasted",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%B5%D1%82%D1%80%D0%BE%D0%B3%D0%BB%D0%B8%D1%84%D1%8B_%D0%90%D1%80%D0%BF%D0%B0%D0%BE%D0%B7%D0%B5%D0%BD_%D0%BA%D1%80%D1%83%D0%BF%D0%BD%D0%BE.jpg",
+      "changes": "Resized and converted to WebP; no content alterations.",
+      "width": 1100,
+      "height": 825
+    },
+    {
+      "file": "assets/photos/sauyskandyk-licensed.webp",
+      "title": "Петроглифы Сауыскандык.jpg",
+      "site": "sauyskandyk",
+      "caption": "Sauyskandyk petroglyphs, Kazakhstan",
+      "author": "Coopypasted",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%B5%D1%82%D1%80%D0%BE%D0%B3%D0%BB%D0%B8%D1%84%D1%8B_%D0%A1%D0%B0%D1%83%D1%8B%D1%81%D0%BA%D0%B0%D0%BD%D0%B4%D1%8B%D0%BA.jpg",
+      "changes": "Resized and converted to WebP; no content alterations.",
+      "width": 750,
+      "height": 1000
+    }
+  ],
+  "fonts": [
+    {
+      "family": "Cormorant Garamond",
+      "sourceUrl": "https://github.com/google/fonts/tree/main/ofl/cormorantgaramond",
+      "license": "SIL Open Font License 1.1",
+      "localLicense": "assets/fonts/cormorantgaramond-OFL.txt"
+    },
+    {
+      "family": "Manrope",
+      "sourceUrl": "https://github.com/google/fonts/tree/main/ofl/manrope",
+      "license": "SIL Open Font License 1.1",
+      "localLicense": "assets/fonts/manrope-OFL.txt"
+    }
+  ]
+}

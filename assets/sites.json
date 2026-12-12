@@ -1,0 +1,333 @@
+[
+  {
+    "id": "tanbaly",
+    "name": "Tanbaly",
+    "region": "Chu-Ili Mountains · Almaty",
+    "lat": 43.803333,
+    "lon": 75.535,
+    "periodLabel": "Bronze Age – early 20th century",
+    "periods": [
+      "bronze",
+      "iron",
+      "medieval"
+    ],
+    "motifs": [
+      "animals",
+      "people",
+      "symbols",
+      "chariots"
+    ],
+    "description": "A gorge of dark rock, carved with animals, human figures and the celebrated sun-headed beings.",
+    "facts": [
+      "Around 5,000 carvings are recorded across the landscape.",
+      "Its earliest major images date to the later second millennium BCE.",
+      "Settlements and burial grounds provide archaeological context.",
+      "Inscribed on the UNESCO World Heritage List in 2004."
+    ],
+    "evidence": "Rock surfaces, associated settlements and graves; documented in the UNESCO property record. Sun-headed figures are often interpreted as sacred imagery.",
+    "significance": "A protected heritage landscape for studying and conserving Kazakhstan’s rock art. The group can develop its own interpretation of contemporary relevance.",
+    "sources": [
+      {
+        "title": "UNESCO · Tanbaly World Heritage property",
+        "url": "https://whc.unesco.org/en/list/1145"
+      },
+      {
+        "title": "Tanbaly Museum-Reserve · Petroglyph groups",
+        "url": "https://tanbaly.kz/en/petroglyphs"
+      },
+      {
+        "title": "Petroglyphs of Central Asia · Tanbaly",
+        "url": "https://petroglyphs.vercel.app/en/complexes/15"
+      }
+    ],
+    "imageUrl": "assets/photos/tanbaly-main.webp",
+    "imageCredit": "Stomac · Wikimedia Commons · CC BY-SA 3.0",
+    "status": "UNESCO World Heritage",
+    "sample": true,
+    "coordinateNote": "Representative location from cited heritage record; not a surveyed panel or route."
+  },
+  {
+    "id": "kulzhabasy",
+    "name": "Kulzhabasy",
+    "region": "Chu-Ili Mountains · Zhambyl",
+    "lat": 43.283333,
+    "lon": 75.25,
+    "periodLabel": "Early Bronze Age – medieval period",
+    "periods": [
+      "bronze",
+      "iron",
+      "medieval"
+    ],
+    "motifs": [
+      "animals",
+      "people",
+      "chariots"
+    ],
+    "description": "Rock galleries with successive layers of steppe imagery.",
+    "facts": [
+      "Early images include large aurochs.",
+      "Later carvings depict chariots and ritual figures.",
+      "The landscape also contains settlements and burials."
+    ],
+    "evidence": "Carvings and archaeological context documented in Kazakhstan’s tentative-list submission.",
+    "significance": "Compare changing animal and transport imagery. Add your group’s interpretation.",
+    "sources": [
+      {
+        "title": "UNESCO · Kazakhstan’s Zhetysu tentative-list submission",
+        "url": "https://whc.unesco.org/en/tentativelists/6911/"
+      }
+    ],
+    "status": "UNESCO Tentative List",
+    "sample": true,
+    "coordinateNote": "Representative location from cited heritage record; not a surveyed panel or route."
+  },
+  {
+    "id": "eshkiolmes",
+    "name": "Eshkiolmes",
+    "region": "Dzungarian Alatau · Jetisu",
+    "lat": 44.583333,
+    "lon": 78.333333,
+    "periodLabel": "Late Bronze Age – 20th century",
+    "periods": [
+      "bronze",
+      "iron",
+      "medieval"
+    ],
+    "motifs": [
+      "animals",
+      "people",
+      "symbols",
+      "chariots"
+    ],
+    "description": "Extensive rock art spread through mountain gorges.",
+    "facts": [
+      "The submission records about 10,000 carvings.",
+      "Images include horses, chariots and archers.",
+      "Sun-headed and mythical figures also occur."
+    ],
+    "evidence": "Recorded rock panels spanning multiple periods.",
+    "significance": "Compare recurring motifs across periods. Add your group’s interpretation.",
+    "sources": [
+      {
+        "title": "UNESCO · Kazakhstan’s Zhetysu tentative-list submission",
+        "url": "https://whc.unesco.org/en/tentativelists/6911/"
+      },
+      {
+        "title": "Petroglyphs of Central Asia · Eshkiolmes",
+        "url": "https://petroglyphs.vercel.app/en/complexes/4"
+      }
+    ],
+    "status": "UNESCO Tentative List",
+    "sample": true,
+    "coordinateNote": "Representative location from cited heritage record; not a surveyed panel or route."
+  },
+  {
+    "id": "bayan-zhurek",
+    "name": "Bayan-Zhurek",
+    "region": "Dzungarian Alatau · Jetisu",
+    "lat": 44.9,
+    "lon": 79.266667,
+    "periodLabel": "Late Bronze Age – Early Iron Age",
+    "periods": [
+      "bronze",
+      "iron"
+    ],
+    "motifs": [
+      "animals",
+      "symbols"
+    ],
+    "description": "Carved mountain slopes with animal and solar imagery.",
+    "facts": [
+      "The submission identifies horse-sacrifice scenes.",
+      "Solar symbols occur among the carvings.",
+      "Animals appear in a naturalistic style."
+    ],
+    "evidence": "In-situ rock carvings recorded in Kazakhstan’s submission.",
+    "significance": "Explore symbolism carefully; interpretations require supporting evidence.",
+    "sources": [
+      {
+        "title": "UNESCO · Kazakhstan’s Zhetysu tentative-list submission",
+        "url": "https://whc.unesco.org/en/tentativelists/6911/"
+      },
+      {
+        "title": "Petroglyphs of Central Asia · Bayan-Zhurek",
+        "url": "https://petroglyphs.vercel.app/en/complexes/140"
+      }
+    ],
+    "status": "UNESCO Tentative List",
+    "sample": true,
+    "coordinateNote": "Representative location from cited heritage record; not a surveyed panel or route."
+  },
+  {
+    "id": "arpaozen",
+    "name": "Arpaozen",
+    "region": "Karatau Range · Turkestan",
+    "lat": 43.65,
+    "lon": 68.216667,
+    "periodLabel": "Bronze Age – early 20th century",
+    "periods": [
+      "bronze",
+      "iron",
+      "medieval"
+    ],
+    "motifs": [
+      "animals",
+      "people",
+      "chariots"
+    ],
+    "description": "Rock-art clusters within a wider landscape of settlements and burial grounds.",
+    "facts": [
+      "Kazakhstan’s UNESCO submission reports around 5,000 carvings.",
+      "More than 30 rock-art clusters are recorded.",
+      "Chariots, wagons, animals and human activities form part of the Karatau repertoire."
+    ],
+    "evidence": "Carvings and surrounding archaeological remains described in Kazakhstan’s tentative-list submission.",
+    "significance": "Investigate how rock art can contribute evidence about transport and pastoral life.",
+    "sources": [
+      {
+        "title": "UNESCO · Kazakhstan’s Karatau tentative-list submission",
+        "url": "https://whc.unesco.org/en/tentativelists/6912/"
+      },
+      {
+        "title": "Archaeology.kz · Arpaozen site record",
+        "url": "https://archaeology.kz/ru/heritages/188-arpaozen-petroglifteri"
+      },
+      {
+        "title": "Petroglyphs of Central Asia · Arpaozen",
+        "url": "https://petroglyphs.vercel.app/en/complexes/6"
+      }
+    ],
+    "imageUrl": "assets/photos/arpaozen-licensed.webp",
+    "imageCredit": "Coopypasted · Wikimedia Commons · CC BY-SA 4.0",
+    "status": "UNESCO Tentative List",
+    "sample": true,
+    "coordinateNote": "Provisional representative point from the UNESCO submission. Published coordinates differ between catalogues; confirm placement before treating this marker as a precise site position."
+  },
+  {
+    "id": "sauyskandyk",
+    "name": "Sauyskandyk",
+    "region": "Karatau Range · Kyzylorda",
+    "lat": 43.8,
+    "lon": 67.666667,
+    "periodLabel": "Bronze Age – early 20th century",
+    "periods": [
+      "bronze",
+      "iron",
+      "medieval"
+    ],
+    "motifs": [
+      "animals",
+      "people",
+      "chariots"
+    ],
+    "description": "A stream valley preserving rock art alongside burial and ritual structures.",
+    "facts": [
+      "Kazakhstan’s UNESCO submission reports more than 3,000 carvings.",
+      "Panels follow the Bala Sauyskandyk stream.",
+      "The wider Karatau ensemble includes pastoral and ritual scenes."
+    ],
+    "evidence": "Natural rock panels and associated structures documented in the submission.",
+    "significance": "Compare imagery with nearby Arpaozen; distinguish observation from interpretation.",
+    "sources": [
+      {
+        "title": "UNESCO · Kazakhstan’s Karatau tentative-list submission",
+        "url": "https://whc.unesco.org/en/tentativelists/6912/"
+      },
+      {
+        "title": "Archaeology.kz · Sauyskandyk site record",
+        "url": "https://archaeology.kz/ru/heritages/170-sauysqandyq-petroglifteri"
+      },
+      {
+        "title": "Petroglyphs of Central Asia · Sauyskandyk",
+        "url": "https://petroglyphs.vercel.app/en/complexes/23"
+      }
+    ],
+    "imageUrl": "assets/photos/sauyskandyk-licensed.webp",
+    "imageCredit": "Coopypasted · Wikimedia Commons · CC BY-SA 4.0",
+    "status": "UNESCO Tentative List",
+    "sample": true,
+    "coordinateNote": "Provisional representative point from the UNESCO submission. Published coordinates differ between catalogues; confirm placement before treating this marker as a precise site position."
+  },
+  {
+    "id": "terekty-aulie",
+    "name": "Terekty Aulie",
+    "region": "Saryarka · Ulytau",
+    "lat": 48.211111,
+    "lon": 68.62,
+    "periodLabel": "Bronze Age – medieval period",
+    "periods": [
+      "bronze",
+      "iron",
+      "medieval"
+    ],
+    "motifs": [
+      "animals",
+      "people",
+      "symbols",
+      "chariots"
+    ],
+    "description": "Granite hilltops preserve rock carvings within a landscape that continues to hold sacred associations.",
+    "facts": [
+      "Hundreds of carvings are documented; published totals differ.",
+      "Horses are prominent; other animals and geometric marks occur.",
+      "Nearby remains include prehistoric settlements and later burials."
+    ],
+    "evidence": "The Ulytau Museum-Reserve describes the panels and their setting. Museum and catalogue totals differ; compare survey scope before choosing a definitive count. Dates apply to the ensemble, not every figure.",
+    "significance": "A useful case for distinguishing archaeological evidence from later oral traditions and contemporary heritage practice.",
+    "sources": [
+      {
+        "title": "Ulytau National Museum-Reserve · Terekty Aulie",
+        "url": "https://ulytauvisit.com/en/12-the-terekty-aulie-complex.html"
+      },
+      {
+        "title": "Petroglyphs of Central Asia · Terekty Aulie",
+        "url": "https://petroglyphs.vercel.app/en/complexes/27"
+      }
+    ],
+    "imageUrl": "assets/photos/terekty-aulie-licensed.webp",
+    "imageCredit": "Yakov Fedorov · Wikimedia Commons · CC BY-SA 4.0",
+    "status": "Cultural heritage",
+    "sample": true,
+    "coordinateNote": "Representative location from cited heritage record; not a surveyed panel or route."
+  },
+  {
+    "id": "baikonyr",
+    "name": "Baikonyr",
+    "region": "Saryarka · Ulytau",
+    "lat": 47.816356,
+    "lon": 66.013039,
+    "periodLabel": "Late Bronze Age – medieval period",
+    "periods": [
+      "bronze",
+      "iron",
+      "medieval"
+    ],
+    "motifs": [
+      "animals",
+      "people",
+      "symbols",
+      "chariots"
+    ],
+    "description": "Carvings on rocky outcrops along the Baikonyr River show animals, people and wheeled transport.",
+    "facts": [
+      "The catalogue describes rock-art groups along roughly 25 km of river.",
+      "Some later images overlap older carvings.",
+      "Horses, camels and chariot scenes appear in the recorded repertoire."
+    ],
+    "evidence": "Archaeology.kz cites the 2017 archaeological heritage inventory of the Margulan Institute and describes documented rock-art groups.",
+    "significance": "Overlapping images offer a concrete way to discuss relative chronology and changes in artistic traditions.",
+    "sources": [
+      {
+        "title": "Archaeology.kz · Baikonyr petroglyphs",
+        "url": "https://archaeology.kz/en/heritages/111-baiqonyr-petroglifteri"
+      },
+      {
+        "title": "Petroglyphs of Central Asia · Baikonyr",
+        "url": "https://petroglyphs.vercel.app/en/complexes/29"
+      }
+    ],
+    "status": "Cultural heritage",
+    "sample": true,
+    "coordinateNote": "Representative location from cited heritage record; not a surveyed panel or route."
+  }
+]
