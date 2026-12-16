@@ -1,96 +1,73 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#173f3b">
-  <meta name="description" content="Explore the petroglyphs of Kazakhstan through an interactive, source-linked heritage atlas. A sample research workspace for Seminar 1.">
-  <title>TAMĞA — The Steppe Remembers</title>
-  <link rel="icon" type="image/svg+xml" href="assets/tamga.svg">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2dfb9">
+  <meta name="description" content="Explore the petroglyphs of Central Asia, from the sun-headed figures of Tamgaly to the mountain goats of Langar. An interactive map by CS-2603.">
+  <title>Petroglyphs of Central Asia · TAMĞA</title>
+  <link rel="icon" href="assets/tamga.svg">
+  <link rel="preload" as="image" href="assets/central-asia.webp">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="refinements.css">
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="styles.css?v=atlas2">
+  <script defer src="assets/sites.js"></script>
+  <script defer src="app.js?v=atlas2"></script>
 </head>
 <body>
-<svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
-  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
-  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
-  <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 4h6a4 4 0 0 1 3 1.5A4 4 0 0 1 15 4h6v15h-6a4 4 0 0 0-3 1.5A4 4 0 0 0 9 19H3zM12 6v14"/></symbol>
-  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
-  <symbol id="i-save" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
-  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4"/></symbol>
-  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></symbol>
-  <symbol id="i-full" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
-  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 16-1 5 5-1L21 7l-4-4ZM14 6l4 4M3 21l5-1"/></symbol>
-  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10v7m0-11v1"/></symbol>
-  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
-  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8 5 7 7-7 7"/></symbol>
-  <symbol id="i-sun" viewBox="0 0 32 32"><circle cx="16" cy="9" r="4"/><path d="M16 1v2m-7 0 2 2M5 9h3m16 0h3m-4-6-2 2M16 13v9m0-4-7-3m7 3 7-3m-7 7-5 8m5-8 5 8"/></symbol>
-  <symbol id="i-animal" viewBox="0 0 32 32"><path d="m5 17 4-5h13l3-5 3 2-3 6-3 2H8m1 0-2 11m6-11-1 10m8-10 2 10m-1-16-3-5m6 3V3m0 4 5-3M6 15l-3-4"/></symbol>
-  <symbol id="i-human" viewBox="0 0 32 32"><circle cx="16" cy="6" r="3"/><path d="M16 9v12m0-8-8 5m8-5 8 5m-8 3-6 9m6-9 6 9M8 18l-3-5m19 5 3-5"/></symbol>
-  <symbol id="i-chariot" viewBox="0 0 32 32"><circle cx="8" cy="22" r="5"/><circle cx="24" cy="22" r="5"/><path d="M8 22h16M16 22V8m-5 0h10M8 22v-5m16 5v-5M16 8l-6-5m6 5 6-5"/></symbol>
-  <symbol id="i-pattern" viewBox="0 0 100 22"><path d="M0 11h8l11-9h13v7H22l-5 4 5 5h10v-7h7l11 9 11-9h7v7h10l5-5-5-4H68V2h13l11 9h8"/></symbol>
-</defs></svg>
-<header class="masthead">
-  <a class="brand" href="#" aria-label="Tamğa atlas home"><img src="assets/tamga.svg" alt="" width="43" height="43"><span class="brand-word">TAMĞA<span class="brand-tagline">THE STEPPE REMEMBERS</span></span></a>
-  <nav class="main-nav" aria-label="Main navigation">
-    <button class="nav-item active" id="nav-map" aria-label="Explore the map" aria-current="page"><svg><use href="#i-pin"/></svg><span>Explore the map</span></button>
-    <button class="nav-item" id="nav-saved" aria-label="Field journal"><svg><use href="#i-save"/></svg><span>Field journal</span><span id="saved-count" class="count-badge">0</span></button>
-    <button class="nav-item" id="nav-seminar" aria-label="Seminar board"><svg><use href="#i-book"/></svg><span>Seminar board</span></button>
-  </nav>
-  <div class="header-actions"><span class="edition-label">A LIVING HERITAGE ATLAS</span><button class="icon-button" id="sources-button" aria-label="Sources and about this atlas" title="Sources & about"><svg><use href="#i-info"/></svg></button></div>
-</header>
-<div class="app-shell">
-  <aside class="sidebar" id="sidebar" aria-label="Find and filter petroglyph sites">
-    <div class="sidebar-intro">
-      <div class="eyebrow">KAZAKHSTAN · PETROGLYPHS</div>
-      <div class="intro-heading"><h1 id="sidebar-heading">Echoes in stone.</h1><button class="icon-button mobile-only" id="close-sidebar" aria-label="Close site explorer"><svg><use href="#i-close"/></svg></button></div>
-      <p id="sidebar-description">Follow the traces of people, stories, and beliefs across the Great Steppe.</p>
-      <label class="search-field"><svg><use href="#i-search"/></svg><input id="site-search" type="search" placeholder="Find a place or a story…" aria-label="Search places and stories" autocomplete="off"><kbd>/</kbd></label>
-      <div class="region-wrap"><svg><use href="#i-pin"/></svg><select id="region-filter" aria-label="Filter by region"><option value="all">All regions</option></select><svg class="select-chevron"><use href="#i-chevron"/></svg></div>
-    </div>
-    <section class="motif-section" aria-labelledby="motif-heading">
-      <div class="section-label"><h2 id="motif-heading">THE STORIES THEY TELL</h2><button class="text-button" id="reset-filters">Reset</button></div>
-      <div class="motif-filters">
-        <button class="motif-button" data-motif="animals" aria-pressed="false"><svg><use href="#i-animal"/></svg><span>Animals</span><span class="motif-check"></span></button>
-        <button class="motif-button" data-motif="people" aria-pressed="false"><svg><use href="#i-human"/></svg><span>People</span><span class="motif-check"></span></button>
-        <button class="motif-button" data-motif="symbols" aria-pressed="false"><svg><use href="#i-sun"/></svg><span>Symbols</span><span class="motif-check"></span></button>
-        <button class="motif-button" data-motif="chariots" aria-pressed="false"><svg><use href="#i-chariot"/></svg><span>Chariots</span><span class="motif-check"></span></button>
-      </div>
-    </section>
-    <div class="list-heading"><h2 id="result-count" aria-live="polite">Loading the collection…</h2><span class="small-pill">SAMPLE SET</span></div>
-    <div class="site-list" id="site-list"><div class="loading-message">Opening the atlas…</div></div>
-    <div class="sidebar-footer"><button id="workspace-button"><svg><use href="#i-edit"/></svg><span>Bring your research<span>Add, edit & export your collection</span></span><svg class="small-chevron"><use href="#i-chevron"/></svg></button></div>
-  </aside>
-  <main class="map-main" id="map-main">
-    <div class="map-viewport" id="map-viewport" tabindex="0" role="region" aria-label="Interactive map of Kazakhstan. Drag to move, scroll or use plus and minus to zoom, use arrow keys to pan, and 0 to reset.">
-      <div class="map-world" id="map-world"><img id="base-map" src="assets/kazakhstan-map.svg" width="1440" height="860" alt="Geographic map of Kazakhstan and neighboring countries"><svg id="route-layer" viewBox="0 0 1440 860" aria-hidden="true"></svg></div>
-      <div id="marker-layer" class="marker-layer"></div>
-    </div>
-    <div class="map-topline">
-      <button class="floating-button mobile-only" id="open-sidebar"><svg><use href="#i-menu"/></svg>Explore sites</button>
-      <div class="map-context"><span class="context-symbol">✧</span><div><span>THE GREAT STEPPE</span><strong>Kazakhstan</strong></div><span class="context-separator"></span><span id="map-place-count">Heritage atlas</span></div>
-      <div class="map-top-actions"><button class="floating-button" id="layers-button" aria-expanded="false"><svg><use href="#i-layers"/></svg><span>Map layers</span></button><button class="floating-button square" id="fullscreen-button" aria-label="Toggle full screen" title="Full screen"><svg><use href="#i-full"/></svg></button></div>
-    </div>
-    <div class="layers-popover" id="layers-popover" hidden><h3>Make the map yours</h3><label><input type="checkbox" id="show-labels" checked><span>Place names</span></label><label><input type="checkbox" id="show-route"><span>Connect visible sites</span></label><p>Connections are a study aid, not historical routes.</p></div>
-    <div class="compass" aria-hidden="true"><span>N</span><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="23"/><circle cx="32" cy="32" r="17"/><path class="compass-fill" d="m32 3 5 24 24 5-24 5-5 24-5-24-24-5 24-5z"/><path d="M32 3v58M3 32h58"/><circle cx="32" cy="32" r="3"/></svg></div>
-    <div class="map-controls"><button id="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button><span id="zoom-level" aria-live="polite">1×</span><button id="zoom-out" aria-label="Zoom out" title="Zoom out (−)">−</button><span class="control-divider"></span><button id="reset-view" aria-label="Reset map view" title="Reset map (0)"><svg><use href="#i-target"/></svg></button></div>
-    <article class="discovery-card" id="discovery-card">
-      <button class="discovery-dismiss" id="dismiss-discovery" aria-label="Dismiss featured place"><svg><use href="#i-close"/></svg></button>
-      <img src="assets/photos/tanbaly-main.webp" alt="Ancient figures pecked into rock at Tanbaly" class="discovery-photo">
-      <div class="discovery-copy"><span class="eyebrow">A WINDOW INTO THE PAST</span><h2>Meet the sun-headed figures.</h2><p>Begin at Tanbaly, where the rock face becomes a record of human imagination.</p><button class="primary-button" id="discover-tanbaly"><svg><use href="#i-sun"/></svg>Explore Tanbaly</button></div>
-    </article>
-    <div class="timeline" aria-label="Filter by historical period"><div class="timeline-title"><svg><use href="#i-sun"/></svg><span>THROUGH TIME</span></div><div class="period-buttons"><button data-period="all" class="active" aria-pressed="true">All periods</button><button data-period="bronze" aria-pressed="false"><span class="period-dot bronze"></span>Bronze Age</button><button data-period="iron" aria-pressed="false"><span class="period-dot iron"></span>Iron Age</button><button data-period="medieval" aria-pressed="false"><span class="period-dot medieval"></span>Medieval</button></div><button class="timeline-info" id="period-info" aria-label="About period dates"><svg><use href="#i-info"/></svg></button></div>
-    <div class="map-footnote"><div class="scale-bar"><span id="scale-line"></span><span id="scale-text">200 km</span></div><span class="map-credit">Modern borders · approximate site locations</span><button id="map-help">Map guide</button></div>
-    <aside class="detail-panel" id="detail-panel" aria-label="Selected site details" hidden></aside>
-    <div class="no-map-results" id="no-map-results" hidden><svg><use href="#i-search"/></svg><h2>No places found</h2><p>Try another name, period, or motif.</p><button class="primary-button" id="map-clear-filters">Clear filters</button></div>
-  </main>
-</div>
-<div class="sidebar-scrim" id="sidebar-scrim" hidden></div>
-<dialog id="content-dialog"><div class="dialog-frame"><button id="dialog-close" class="icon-button dialog-close" aria-label="Close dialog"><svg><use href="#i-close"/></svg></button><div id="dialog-content"></div></div></dialog>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<noscript><div class="noscript">This interactive atlas needs JavaScript. Enable it to explore the map and read the site records.</div></noscript>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+ <defs>
+  <g id="horn" fill="none" stroke="currentColor" stroke-linecap="round">
+   <path d="M0 0C14 0 13-12 25-12C36-12 36 2 27 2C19 2 20-7 25-7Q29-7 28-4M0 0Q11 0 16 6C22 13 14 17 10 13C7 10 12 7 13 10M33-6Q39 1 47 0L54 0" stroke-width="2.2"/>
+   <path d="M0 0L12-10Q18-16 25-16M19 8Q24 4 31 5L45 2M53 0l5-3 5 3-5 3Z" stroke-width="1.1"/>
+  </g>
+  <symbol id="ornament" viewBox="-80 -18 160 36">
+   <use href="#horn" x="8"/><use href="#horn" x="8" transform="scale(-1 1)"/>
+   <path d="M0-11L10 0 0 11-10 0ZM-5 0L0-6 5 0 0 6Z" fill="currentColor" fill-rule="evenodd"/>
+  </symbol>
+  <!-- Original, illustrative motifs for the map keys. -->
+  <symbol id="sun" viewBox="0 0 40 40">
+   <circle cx="20" cy="12" r="6"/><circle cx="20" cy="12" r="1.6" fill="currentColor"/>
+   <path d="M20 1v2m5-1-1 2m5 1-2 2m4 4h-2m1 5-2-1m-2 5-1-2M15 2l1 2m-5 1 2 2m-4 4h2m-1 5 2-1m2 5 1-2m5 0v11m-9-10 3 5 6-2 6 2 3-5M20 29l-6 4-1 5m7-9 6 4 1 5"/>
+  </symbol>
+  <symbol id="goat" viewBox="0 0 40 40">
+   <path d="M4 19l5 4 13-2 5-9 5 1 4 4-6 1-4 9-15 1-2-5m3 4-4 8m9-8-2 8m8-8 2 8m1-9 5 8M29 13C26 1 9 1 7 14M27 14C22 6 13 6 10 15M32 18l-1 4"/>
+  </symbol>
+  <symbol id="bull" viewBox="0 0 40 40">
+   <path d="M3 28Q5 15 9 15L23 14 29 17 25 25 10 26 7 20 7 16M9 24L7 34M14 26l-2 8m9-9 2 9m1-10 5 9m-3-16 4-3 6 3-1 6-6-1-3-4m5-3Q20 14 22 5Q25 11 31 11M33 15Q40 9 35 4"/>
+  </symbol>
+  <symbol id="cart" viewBox="0 0 40 40">
+   <circle cx="9" cy="28" r="6.5"/><circle cx="31" cy="28" r="6.5"/>
+   <path d="M9 22v12m22-12v12M3 28h34M20 28V8M9 9h22M10 4l3 4v8l-4 3m21-15-3 4v8l4 3"/>
+  </symbol>
+  <symbol id="horse" viewBox="0 0 40 40">
+   <path d="M2 27Q3 14 10 16l11 1 6-10 1-4 3 5 6 6-2 2-6-1-3 9-6 2-10-1-3-5 2-4m2 9-5 8m10-8-3 9m10-9 4 8m-1-9 6 2 1 5M16 16l8-10"/>
+  </symbol>
+  <symbol id="sign" viewBox="0 0 40 40">
+   <path d="M20 4v32m-8-25L20 4l8 7m-16 8 8 6 8-6M5 13l7 6-7 6m30-12-7 6 7 6M12 35l8-7 8 7"/>
+  </symbol>
+ </defs>
+</svg>
+<main id="atlas">
+ <section id="map" aria-label="Interactive map of petroglyph sites" aria-describedby="instructions" tabindex="0">
+   <p class="sr" id="instructions">Drag to pan, scroll or pinch to zoom. Use arrow keys to pan, plus and minus to zoom and Home to reset. Select a site to read its history. Escape closes the panel.</p>
+   <img id="land" src="assets/central-asia.webp" alt="" draggable="false" fetchpriority="high">
+   <div id="place-names" aria-hidden="true"></div>
+   <div id="pins"></div>
+   <h1><svg aria-hidden="true"><use href="#ornament"/></svg>Petroglyphs <span>of Central Asia</span></h1>
+   <details id="directory">
+    <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg><span>All petroglyphs</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
+    <nav aria-label="Petroglyph sites"><button id="reset">Reset map view</button></nav>
+   </details>
+   <div id="zoom">
+     <button id="plus" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 24 24"><path d="M4 12H20M12 4V20"/></svg></button>
+     <button id="minus" aria-label="Zoom out" title="Zoom out (−)"><svg viewBox="0 0 24 24"><path d="M4 12H20"/></svg></button>
+   </div>
+   <noscript>Enable JavaScript to select a petroglyph site.</noscript>
+ </section>
+ <aside id="panel" hidden aria-labelledby="site-name">
+  <button id="close" aria-label="Close site information" title="Close (Esc)"><svg viewBox="0 0 24 24"><path d="M5 5L19 19M5 19L19 5"/></svg></button>
+  <article></article>
+ </aside>
+</main>
 </body>
 </html>

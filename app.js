@@ -1,301 +1,365 @@
-/* TAMĞA · a self-contained, browser-local research atlas. */
 'use strict';
-const $ = (selector, root = document) => root.querySelector(selector);
-const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const svg = (name, cls = '') => `<svg class="${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-const normalize = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const safeURL = value => { try { const u = new URL(value); return /^https?:$/.test(u.protocol) ? u.href : ''; } catch { return ''; } };
-const KEYS = {saved:'tamga-saved-v1', notes:'tamga-notes-v1', collection:'tamga-collection-v1', board:'tamga-board-v1'};
-let storageWarning = false;
-function readLocal(key, fallback) { try { const value = localStorage.getItem(key); return value ? JSON.parse(value) : fallback; } catch { return fallback; } }
-function writeLocal(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { storageWarning = true; toast('Browser storage is unavailable. Export your work before leaving.'); return false; } }
-const loadedSaved = readLocal(KEYS.saved, []);
-const state = {sites:[], defaultSites:[], saved:new Set(Array.isArray(loadedSaved) ? loadedSaved : []), notes:readLocal(KEYS.notes, {}), query:'', region:'all', motifs:new Set(), period:'all', journal:false, selected:null, detailTab:'overview', labels:true, route:false, zoom:1, fit:1, x:0, y:0, discovery:true, presentation:false};
-let credits = {photos:[],fonts:[]};
-const viewport = $('#map-viewport');
-const markerLayer = $('#marker-layer');
-let frame = null;
-let toastTimer;
-let presentationInterval;
-let secondsLeft = 120;
-let timerRunning = false;
-const motifNames = {animals:'Animals',people:'People',symbols:'Symbols',chariots:'Chariots'};
-const periodNames = {bronze:'Bronze Age',iron:'Iron Age',medieval:'Medieval'};
-const motifIcon = motif => ({animals:'animal',people:'human',symbols:'sun',chariots:'chariot'}[motif] || 'sun');
-const siteIcon = site => site.id === 'tanbaly' ? 'sun' : motifIcon(site.motifs?.[0]);
-const project = site => ({x:(site.lon-43)/48*1440,y:(57-site.lat)/19*860});
-const pointOnScreen = site => { const p = project(site); return {x:p.x*state.zoom+state.x,y:p.y*state.zoom+state.y}; };
-function toast(message) { clearTimeout(toastTimer); $('#toast').textContent = message; $('#toast').classList.add('visible'); toastTimer = setTimeout(() => $('#toast').classList.remove('visible'), 3600); }
-function filteredSites() {
-  const query = normalize(state.query).trim();
-  return state.sites.filter(site => (!state.journal || state.saved.has(site.id)) && (state.region === 'all' || site.region === state.region) && (state.period === 'all' || site.periods.includes(state.period)) && (!state.motifs.size || site.motifs.some(m => state.motifs.has(m))) && (!query || normalize([site.name,site.localName,site.region,site.description,site.id==='tanbaly'?'Tamgaly Таңбалы':'',site.motifs.join(' '),...(site.aliases || [])].join(' ')).includes(query)));
-}
-function updateRegions() {
-  const regions = [...new Set(state.sites.map(s => s.region))].sort();
-  if (!regions.includes(state.region)) state.region = 'all';
-  $('#region-filter').innerHTML = `<option value="all">All regions</option>${regions.map(r=>`<option value="${escapeHTML(r)}">${escapeHTML(r)}</option>`).join('')}`;
-  $('#region-filter').value = state.region;
-}
-function renderList() {
-  const sites = filteredSites();
-  $('#saved-count').textContent = state.sites.filter(s=>state.saved.has(s.id)).length;
-  $('#result-count').textContent = `${sites.length} ${sites.length === 1 ? 'place' : 'places'} ${state.journal ? 'in your journal' : 'to discover'}`;
-  $('#map-place-count').textContent = `${sites.length} ${sites.length === 1 ? 'site' : 'sites'} in the collection`;
-  $('#sidebar-heading').textContent = state.journal ? 'Your field journal.' : 'Echoes in stone.';
-  $('#sidebar-description').textContent = state.journal ? 'A personal collection of places and ideas to return to.' : 'Follow the traces of people, stories, and beliefs across the Great Steppe.';
-  $('#nav-map').classList.toggle('active', !state.journal);
-  $('#nav-saved').classList.toggle('active', state.journal);
-  $('#nav-map').toggleAttribute('aria-current', !state.journal);
-  $('#nav-saved').toggleAttribute('aria-current', state.journal);
-  const sampleCount = sites.filter(s=>s.sample !== false).length;
-  $('.small-pill').textContent = sampleCount === sites.length ? 'SAMPLE SET' : sampleCount ? 'WORKING SET' : 'TEAM RESEARCH';
-  $('#site-list').innerHTML = sites.length ? sites.map(site=>`<div class="site-row ${state.selected===site.id?'selected':''}" data-id="${escapeHTML(site.id)}"><button class="site-row-main" data-open="${escapeHTML(site.id)}" aria-label="Explore ${escapeHTML(site.name)}"><span class="site-glyph">${svg(siteIcon(site))}</span><span class="site-row-text"><span class="site-row-name">${escapeHTML(site.name)}</span><span class="site-row-region">${escapeHTML(site.region)}</span></span></button><button class="row-save ${state.saved.has(site.id)?'saved':''}" data-save="${escapeHTML(site.id)}" aria-label="${state.saved.has(site.id)?'Unsave':'Save'} ${escapeHTML(site.name)}" aria-pressed="${state.saved.has(site.id)}">${svg('save')}</button></div>`).join('') : `<div class="empty-list">${svg(state.journal?'save':'search')}<h3>${state.journal && !state.saved.size ? 'A story starts with a place.' : 'No matching places.'}</h3><p>${state.journal && !state.saved.size ? 'Use the bookmark beside a site to add it to your journal.' : 'Try a different search or clear your filters.'}</p><button id="empty-reset">${state.journal?'Explore all sites':'Clear filters'}</button></div>`;
-  $('#no-map-results').hidden = sites.length > 0;
-  $('#discovery-card').hidden = !state.discovery || !!state.selected || state.journal || !sites.length;
-  if (state.selected && !sites.some(s=>s.id===state.selected)) closeDetail(false);
-  scheduleMap();
-}
-function scheduleMap() { if (frame) return; frame = requestAnimationFrame(()=>{frame=null;renderMap();}); }
-function renderMap() {
-  $('#map-world').style.transform = `translate(${state.x}px,${state.y}px) scale(${state.zoom})`;
-  $('#zoom-level').textContent = `${(state.zoom/state.fit).toFixed(1).replace('.0','')}×`;
-  $('#zoom-in').disabled = state.zoom >= state.fit*8-.001;
-  $('#zoom-out').disabled = state.zoom <= state.fit*.85+.001;
-  const sites = filteredSites();
-  const radius = state.zoom >= state.fit*7.95 ? 0 : 42;
-  const groups = [];
-  sites.forEach(site=>{
-    const p=pointOnScreen(site);
-    if (p.x < -60 || p.x > viewport.clientWidth+60 || p.y < -70 || p.y > viewport.clientHeight+70) return;
-    const group = site.id===state.selected ? null : groups.find(g=>!g.selected && Math.hypot(g.x-p.x,g.y-p.y)<radius);
-    if (group) { group.sites.push(site); group.x=group.sites.reduce((v,s)=>v+pointOnScreen(s).x,0)/group.sites.length; group.y=group.sites.reduce((v,s)=>v+pointOnScreen(s).y,0)/group.sites.length; }
-    else groups.push({sites:[site],x:p.x,y:p.y,selected:site.id===state.selected});
-  });
-  const active = document.activeElement?.dataset?.marker || document.activeElement?.dataset?.cluster;
-  markerLayer.innerHTML = groups.map(group=>{
-    if (group.sites.length>1) return `<button class="map-pin map-cluster" style="left:${group.x}px;top:${group.y}px" data-cluster="${group.sites.map(s=>s.id).join(',')}" aria-label="Zoom into ${group.sites.length} sites: ${escapeHTML(group.sites.map(s=>s.name).join(', '))}"><span class="pin-seal">${group.sites.length}<span class="cluster-petroglyph">✧</span></span>${state.labels?`<span class="pin-label">${group.sites.length} nearby sites</span>`:''}</button>`;
-    const site=group.sites[0];
-    return `<button class="map-pin ${state.selected===site.id?'selected':''}" style="left:${group.x}px;top:${group.y}px" data-marker="${escapeHTML(site.id)}" aria-label="Explore ${escapeHTML(site.name)}" ${state.selected===site.id?'aria-pressed="true"':''}><span class="pin-seal">${svg(siteIcon(site))}</span>${state.labels?`<span class="pin-label">${escapeHTML(site.name)}</span>`:''}</button>`;
-  }).join('');
-  if(active){ const target=$$('[data-marker],[data-cluster]',markerLayer).find(b=>b.dataset.marker===active||b.dataset.cluster===active); target?.focus({preventScroll:true}); }
-  const ordered = [...sites].sort((a,b)=>a.lon-b.lon);
-  $('#route-layer').innerHTML = state.route && ordered.length>1 ? `<polyline points="${ordered.map(s=>{const p=project(s);return `${p.x},${p.y}`;}).join(' ')}" fill="none" stroke="#9b7854" stroke-opacity=".72" stroke-width="${1.5/state.zoom}" stroke-dasharray="${5/state.zoom} ${5/state.zoom}"/>` : '';
-  const km=state.zoom/state.fit>3?100:200;
-  $('#scale-line').style.width = `${km/(48*74.5/1440)*state.zoom}px`;
-  $('#scale-text').textContent = `≈ ${km} km`;
-}
-function resetView() {
-  const width=viewport.clientWidth,height=viewport.clientHeight;
-  state.fit=Math.min(width/1440,height/860)*.96;
-  state.zoom=state.fit*(width<620?1.7:1);
-  if(width<620){ const center=project({lon:69.5,lat:47}); state.x=width/2-center.x*state.zoom;state.y=height*.44-center.y*state.zoom; }
-  else {state.x=(width-1440*state.zoom)/2;state.y=(height-860*state.zoom)/2;}
-  scheduleMap();
-}
-function zoomAt(factor, x=viewport.clientWidth/2, y=viewport.clientHeight/2) {
-  const next=Math.max(state.fit*.85,Math.min(state.fit*8,state.zoom*factor));
-  state.x=x-(x-state.x)*next/state.zoom; state.y=y-(y-state.y)*next/state.zoom; state.zoom=next;
-  scheduleMap();
-}
-function centerSite(site) {
-  const p=project(site), narrow=viewport.clientWidth<620;
-  state.zoom=Math.max(state.zoom,state.fit*2.25);
-  const visibleWidth=narrow?viewport.clientWidth:viewport.clientWidth-Math.min(385,viewport.clientWidth*.43);
-  state.x=visibleWidth*.52-p.x*state.zoom;
-  state.y=viewport.clientHeight*(narrow?.38:.43)-p.y*state.zoom;
-  scheduleMap();
-}
-function selectSite(id, center=true) {
-  const site=state.sites.find(s=>s.id===id); if(!site) return;
-  state.selected=id; state.detailTab='overview';
-  if(!filteredSites().some(s=>s.id===id)){state.query='';state.region='all';state.motifs.clear();state.period='all';state.journal=false;syncFilterUI();}
-  if(center) centerSite(site);
-  $('#detail-panel').hidden=false;
-  renderDetail(); renderList(); closeSidebar();
-  const url = new URL(location.href); url.hash=`site=${encodeURIComponent(id)}`; history.replaceState(null,'',url);
-}
-function closeDetail(rerender=true) {
-  state.selected=null; $('#detail-panel').hidden=true;
-  if(location.hash.startsWith('#site=')) history.replaceState(null,'',location.pathname+location.search);
-  if(rerender) renderList();
-}
-function toggleSave(id) {
-  if(state.saved.has(id)) state.saved.delete(id); else state.saved.add(id);
-  writeLocal(KEYS.saved,[...state.saved]); renderList(); if(state.selected) renderDetail();
-  toast(state.saved.has(id)?'Place saved to your field journal.':'Place removed from your field journal.');
-}
-function renderDetail() {
-  const site=state.sites.find(s=>s.id===state.selected); if(!site) return;
-  const isTanbaly=site.id==='tanbaly';
-  const image=isTanbaly?'assets/photos/tanbaly-main.webp':site.imageUrl;
-  const photoCredit=isTanbaly?'Stomac · CC BY-SA 3.0':site.imageCredit;
-  const imageSafe=typeof image==='string' && /^assets\/[a-zA-Z0-9_./-]+$/.test(image);
-  const title=site.localName || (isTanbaly?'Таңбалы · also known as Tamgaly':'Petroglyph landscape');
-  const content=state.detailTab==='overview' ? `<p class="detail-description">${escapeHTML(site.description)}</p><h3>TRACES OF THE PAST</h3><ul class="fact-list">${site.facts.map(f=>`<li>${escapeHTML(f)}</li>`).join('')}</ul><p class="research-notice">${site.sample!==false?'Sample research. Review the linked evidence and add your team’s own analysis.':'Team research. Check sources and attribution before presenting.'}</p>` : state.detailTab==='evidence' ? `<h3>WHAT SUPPORTS THIS?</h3><p class="detail-description">${escapeHTML(site.evidence)}</p><h3>WHY IT MATTERS TODAY</h3><p class="detail-description">${escapeHTML(site.significance)}</p><div class="detail-sources">${site.sources.map(s=>`<a href="${escapeHTML(safeURL(s.url))}" target="_blank" rel="noopener noreferrer">${svg('book')}<span>${escapeHTML(s.title)}</span></a>`).join('')}</div><p class="tiny-copy">${escapeHTML(site.coordinateNote || 'Representative site location; not a surveyed individual panel.')}</p><p class="tiny-copy">${escapeHTML(site.status || 'Research collection')}${site.status==='UNESCO Tentative List'?' — a national proposal for possible future nomination, not an inscribed World Heritage property.':''}</p>` : `<label class="notes-label" for="site-notes">Your observations & speaking prompts</label><textarea class="notes-area" id="site-notes" placeholder="What can you observe? What needs a source? What will you ask your group?">${escapeHTML(state.notes[site.id] || '')}</textarea><button class="primary-button" id="save-notes">Save my notes</button><p class="tiny-copy">Notes stay in this browser. Include them in your collection export to share with the group.</p>`;
-  $('#detail-panel').innerHTML=`<div class="detail-head">${imageSafe?`<img class="detail-photo" src="${escapeHTML(image)}" alt="Rock art at ${escapeHTML(site.name)}"><span class="detail-photo-credit">${escapeHTML(photoCredit || '')}</span>`:`<div class="detail-art">${svg(siteIcon(site))}<small>Motif illustration · not an artefact record</small></div>`}<button class="detail-close" id="detail-close" aria-label="Close site details">${svg('close')}</button></div><div class="detail-body"><div class="detail-kicker"><span class="eyebrow">${isTanbaly?'UNESCO WORLD HERITAGE':'ROCK ART LANDSCAPE'}</span><span class="detail-status">${site.sample!==false?'SAMPLE':'TEAM RESEARCH'}</span></div><h2>${escapeHTML(site.name)}</h2><div class="local-name">${escapeHTML(title)}</div><div class="detail-meta">${svg('pin')}<span>${escapeHTML(site.region)}</span></div><div class="detail-badges"><span>${escapeHTML(site.periodLabel)}</span><span>${site.lat.toFixed(2)}° N · ${site.lon.toFixed(2)}° E</span></div><div class="detail-tabs" role="tablist" aria-label="Site information"><button role="tab" data-tab="overview" aria-selected="${state.detailTab==='overview'}">Overview</button><button role="tab" data-tab="evidence" aria-selected="${state.detailTab==='evidence'}">Evidence & sources</button><button role="tab" data-tab="notes" aria-selected="${state.detailTab==='notes'}">My notes</button></div><div class="detail-content" role="tabpanel">${content}</div></div><div class="detail-footer"><button class="primary-button" data-save="${escapeHTML(site.id)}" aria-pressed="${state.saved.has(site.id)}">${svg(state.saved.has(site.id)?'check':'save')}${state.saved.has(site.id)?'Saved to journal':'Save this place'}</button><button class="secondary-button" data-edit="${escapeHTML(site.id)}">${svg('edit')}Edit research</button></div>`;
-}
-function syncFilterUI() {
-  $('#site-search').value=state.query; $('#region-filter').value=state.region;
-  $$('[data-motif]').forEach(b=>b.setAttribute('aria-pressed',state.motifs.has(b.dataset.motif)));
-  $$('[data-period]').forEach(b=>{b.classList.toggle('active',b.dataset.period===state.period);b.setAttribute('aria-pressed',b.dataset.period===state.period);});
-}
-function resetFilters(leaveJournal=false) {
-  state.query='';state.region='all';state.motifs.clear();state.period='all';if(!leaveJournal) state.journal=false;
-  syncFilterUI();renderList();
-}
-function closeSidebar(){ $('#sidebar').classList.remove('open');$('#sidebar-scrim').hidden=true; }
-function showDialog(content,wide=false) { $('#dialog-content').innerHTML=content; $('#content-dialog').style.maxWidth=wide?'960px':'820px'; if(!$('#content-dialog').open) $('#content-dialog').showModal();$('#dialog-close').focus(); }
-const ornament = `<div class="ornament-divider" aria-hidden="true">${svg('pattern')}</div>`;
-const sourceLink=(title,url)=>`<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(title)}</a>`;
-function showBoard() {
-  showDialog(`<div class="dialog-content-pad"><div class="eyebrow">SEMINAR 1 · PART 2 · TASK 1</div><h2 class="dialog-title">From a mark to a meaning.</h2><p class="dialog-subtitle">A working research board for your group. Explore the evidence, discuss the interpretation, then replace the sample material with your own research.</p>${ornament}<div class="board-definition">${svg('sun')}<div><span class="word-root">Petroglyph · a mark in stone</span><p>An image made by pecking, carving, or engraving a rock surface.</p><p style="font-size:11px;margin-top:8px">${sourceLink('Definition reference · US National Park Service','https://www.nps.gov/petr/learn/historyculture/what.htm')}</p></div></div><h3 class="dialog-section-title">Four starting points for discussion</h3><div class="board-grid"><article class="board-fact"><h3>A long visual record</h3><p>Tanbaly’s carvings span the later second millennium BCE to the early 20th century.</p>${sourceLink('Evidence · UNESCO Tanbaly','https://whc.unesco.org/en/list/1145')}</article><article class="board-fact"><h3>More than individual images</h3><p>Rock art, settlements, and burial grounds together provide an archaeological context.</p>${sourceLink('Evidence · UNESCO Tanbaly','https://whc.unesco.org/en/list/1145')}</article><article class="board-fact"><h3>A landscape of images</h3><p>About 5,000 carvings are recorded at Tanbaly. Their subjects include people and animals.</p>${sourceLink('Evidence · UNESCO Tanbaly','https://whc.unesco.org/en/list/1145')}</article><article class="board-fact"><h3>Heritage in the present</h3><p>Tanbaly joined the UNESCO World Heritage List in 2004, linking study with conservation.</p>${sourceLink('Evidence · UNESCO Tanbaly','https://whc.unesco.org/en/list/1145')}</article></div><div class="board-note"><strong>Observation and interpretation are different.</strong> A visible figure is evidence; an explanation of what it meant needs a supported argument. This atlas’s modern Kazakh ornament is a design choice, not a claim that every ancient carving was made by ethnic Kazakhs.</div><div class="board-two-col"><section><h3 class="dialog-section-title">Relevance to Kazakhstan</h3><p>Use one site to discuss how archaeological heritage is studied, protected, and represented today. What evidence supports your interpretation? Whose perspectives should be included?</p><p class="tiny-copy">These are discussion prompts. Your group supplies the final argument.</p></section><section><h3 class="dialog-section-title">Build your group’s poster</h3><ol class="board-steps"><li>Agree on a clear term definition.</li><li>Select 3–4 facts and cite the evidence.</li><li>Use a map, artefact, or diagram.</li><li>Explain contemporary relevance.</li><li>Give every member a contribution.</li></ol></section></div><div class="team-guidance"><strong>Presentation practice:</strong> prepare for two minutes in English per person, without reading. Begin with the required course readings, evaluate outside sources, and declare how AI helped. This is sample research and a technical prototype, not your final submitted poster.</div><div class="board-actions"><button class="primary-button" id="start-presentation">${svg('full')}Start presentation mode</button><button class="secondary-button" id="print-board">Print working board</button><button class="secondary-button" id="board-workspace">Add team research</button></div><p class="tiny-copy">AI disclosure: ChatGPT assisted with the interactive atlas, visual styling, and sourced sample summaries. The group must review and replace the sample content and supply its own analysis. Seminar 2’s Kül Tegin task is a separate assignment.</p></div>`,true);
-}
-function showSources() {
-  const unique=new Map();state.sites.forEach(s=>s.sources.forEach(r=>unique.set(r.url,r.title)));
-  showDialog(`<div class="dialog-content-pad"><div class="eyebrow">THE RECORD BEHIND THE MAP</div><h2 class="dialog-title">Sources & acknowledgements.</h2><p class="dialog-subtitle">A source-linked prototype for Seminar 1. Every location card has its own evidence tab. Approximate markers identify archaeological landscapes, not individual panels.</p><section class="source-group"><h3>Research & site records</h3><ul>${[...unique.entries()].map(([u,t])=>`<li>${sourceLink(t,u)}</li>`).join('')}</ul><p>Tentative-list descriptions are submissions by Kazakhstan. A place on that list is not yet an inscribed World Heritage property. Counts and date ranges reflect the cited records and can differ between surveys.</p></section><section class="source-group"><h3>The two references</h3><p>${sourceLink('HoYoLAB interactive map','https://act.hoyolab.com/ys/app/interactive-map/index.html?lang=en-us')} inspired the exploration pattern: a map, filters, markers, and place details. ${sourceLink('Petroglyphs of Central Asia','https://petroglyphs.vercel.app/en')} supplied the example topic and catalogue references.</p><p>The visual identity, ornaments, and map interface are original work inspired by Kazakh decorative traditions. Marker drawings are interface symbols, not tracings of documented rock art.</p></section><section class="source-group"><h3>Cartography</h3><p>Geographic outline, lakes, and rivers: ${sourceLink('Natural Earth','https://www.naturalearthdata.com/about/terms-of-use/')} (public domain). Modern borders provide geographic context. Mountain symbols and surface coloring are decorative, not measured relief. Lake outlines are reference data, not live observations. The distance scale is approximate at 48° N.</p></section><section class="source-group"><h3>Photographs</h3>${credits.photos.map(p=>`<div class="source-photo"><img src="${escapeHTML(p.file)}" alt="${escapeHTML(p.caption)}"><p><strong>${escapeHTML(p.caption)}</strong><br>${escapeHTML(p.author)} · ${sourceLink(p.license,p.licenseUrl)}<br>${sourceLink('Original photograph',p.sourceUrl)} · ${escapeHTML(p.changes)}</p></div>`).join('')}<p>All displayed photographs carry the author and a linked Creative Commons licence above. The other place cards use clearly labelled, original motif illustrations. Those illustrations are not artefact records.</p></section><section class="source-group"><h3>Typography & preparation</h3><p>Manrope and Cormorant Garamond are bundled under the SIL Open Font License. ${sourceLink('Manrope font source','https://github.com/google/fonts/tree/main/ofl/manrope')} · ${sourceLink('Cormorant Garamond font source','https://github.com/google/fonts/tree/main/ofl/cormorantgaramond')}.</p><p>ChatGPT assisted with coding, cartography styling, and initial sample summaries. Your team is responsible for checking evidence, supplying final interpretations, and declaring AI assistance under the course rules. Sample collection prepared December 2026.</p></section></div>`);
-}
-function showHelp() {
-  showDialog(`<div class="dialog-content-pad"><div class="eyebrow">A FIELD GUIDE TO THE ATLAS</div><h2 class="dialog-title">Take the long way around.</h2><p class="dialog-subtitle">There is no set route. Start with a place, a motif, or a question.</p><div class="guide-grid"><section><h3>Explore</h3><p>Drag the map to move. Scroll or pinch to zoom. Select a numbered cluster to separate nearby sites, or choose a name from the explorer.</p></section><section><h3>Find a story</h3><p>Search names and descriptions, choose a region, and combine a period with motif filters. Multiple motifs show sites with <em>any</em> selected motif.</p></section><section><h3>Keep a journal</h3><p>Save places with the bookmark button. Add speaking prompts under My notes. Saves, notes, and research edits stay in this browser.</p></section><section><h3>Use the keyboard</h3><p><kbd>/</kbd> opens search. When the map is focused, use <kbd>+</kbd> or <kbd>−</kbd> to zoom, arrow keys to move, and <kbd>0</kbd> to reset. <kbd>Esc</kbd> closes a panel.</p></section></div><div class="board-note"><strong>A study map.</strong> Markers are representative coordinates. Lines drawn with “Connect visible sites” are a study aid, not ancient travel routes. For an actual visit, consult the site’s official visitor information.</div><div class="board-actions"><button class="primary-button" id="help-close">Start exploring</button><button class="secondary-button" id="help-sources">View sources</button></div></div>`);
-}
-function showPeriods() {
-  showDialog(`<div class="dialog-content-pad"><div class="eyebrow">READING THE TIME FILTER</div><h2 class="dialog-title">Many periods. One landscape.</h2><p class="dialog-subtitle">The filters identify periods represented somewhere in a site’s recorded ensemble. They do not date every carving.</p><p class="dialog-copy">Bronze Age, Iron Age, and Medieval are broad study categories. Boundaries differ by region and scholarship, so each place card keeps the date range used by its source instead of forcing every site onto one precise timeline. “All periods” also includes the later imagery mentioned in several records.</p><p class="dialog-copy">A site can therefore appear in several filters. Compare the detailed evidence before attributing an individual motif to a period or population.</p><div class="board-actions"><button class="primary-button" id="help-close">Back to the map</button></div></div>`);
-}
-function showWorkspace() {
-  showDialog(`<div class="dialog-content-pad"><div class="eyebrow">YOUR GROUP’S WORKING COLLECTION</div><h2 class="dialog-title">Make room for your research.</h2><p class="dialog-subtitle">Replace the examples as your group’s material comes together. Your edits stay in this browser; export a collection to keep a backup or send it to a teammate.</p><div class="workspace-actions"><button id="add-site">${svg('pin')}Add a place<small>Build a sourced site card</small></button><button id="export-collection">${svg('book')}Export collection<small>Sites, personal notes & saved places</small></button><button id="import-collection">${svg('layers')}Import collection<small>Review and merge a JSON collection</small></button></div><input type="file" id="import-file" accept="application/json,.json" hidden><div class="team-guidance"><strong>How to collaborate:</strong> one person can combine the group’s material here and export it. Imports merge sites by their ID; incoming records with the same ID replace your local version after review. This prototype does not synchronize changes between browsers.</div><h3 class="dialog-section-title">${state.sites.length} places in your collection</h3><div class="workspace-site-list">${state.sites.map(s=>`<div class="workspace-site"><div><strong>${escapeHTML(s.name)}</strong><span>${s.sample!==false?'Sample entry':'Team research'} · ${escapeHTML(s.region)}</span></div><button data-edit="${escapeHTML(s.id)}">Edit record</button></div>`).join('')}</div><p class="tiny-copy">Each record supports a definition-related description, key facts, evidence, relevance, period and motif filters, and source links. Exported files use the open TAMĞA collection format.</p></div>`);
-}
-function showEditor(id) {
-  const site=state.sites.find(s=>s.id===id) || {id:'',name:'',region:'',lat:43.8,lon:75.5,periodLabel:'',periods:['bronze'],motifs:['animals'],description:'',facts:['','',''],evidence:'',significance:'',sources:[{title:'',url:''}],sample:false};
-  const field=(name,label,value,extra='')=>`<label class="form-field ${extra.includes('full')?'full':''}">${label}<input name="${name}" value="${escapeHTML(value)}" ${extra.replace('full','')}></label>`;
-  const textarea=(name,label,value,help='')=>`<label class="form-field full">${label}<textarea name="${name}" required>${escapeHTML(value)}</textarea>${help?`<small>${help}</small>`:''}</label>`;
-  showDialog(`<div class="dialog-content-pad"><div class="eyebrow">${site.id?'EDIT A SITE RECORD':'ADD A SITE RECORD'}</div><h2 class="dialog-title">${site.id?escapeHTML(site.name):'A new place in the story.'}</h2><p class="dialog-subtitle">Use your team’s researched material and include a source. You can keep a record marked as sample until it is ready.</p><form id="site-form" data-editing="${escapeHTML(site.id)}"><div class="field-grid">${field('name','Place name',site.name,'required maxlength="100"')}${field('region','Region / landscape',site.region,'required maxlength="120"')}${field('lat','Latitude (north)',site.lat,'required type="number" min="38" max="57" step="any"')}${field('lon','Longitude (east)',site.lon,'required type="number" min="43" max="91" step="any"')}${field('periodLabel','Source’s date range',site.periodLabel,'full required maxlength="150"')}<div class="form-field full">Period filters<div class="form-checks">${Object.entries(periodNames).map(([v,t])=>`<label><input type="checkbox" name="periods" value="${v}" ${site.periods.includes(v)?'checked':''}>${t}</label>`).join('')}</div></div><div class="form-field full">Motif filters<div class="form-checks">${Object.entries(motifNames).map(([v,t])=>`<label><input type="checkbox" name="motifs" value="${v}" ${site.motifs.includes(v)?'checked':''}>${t}</label>`).join('')}</div></div>${textarea('description','Short description',site.description)}${textarea('facts','Key facts — one per line',site.facts.join('\n'),'Use 3–4 short, factual statements. Verify them against the source.')}${textarea('evidence','What is the evidence?',site.evidence)}${textarea('significance','Relevance to modern Kazakhstan',site.significance,'Your group’s interpretation should be distinguished from directly observed evidence.')}${textarea('sources','Sources — one “title | URL” per line',site.sources.map(s=>`${s.title} | ${s.url}`).join('\n'),'Example: UNESCO · Tanbaly | https://whc.unesco.org/en/list/1145')}${field('contributor','Contributor / team (optional)',site.contributor || '','full maxlength="120"')}<div class="form-checks"><label><input type="checkbox" name="sample" ${site.sample!==false?'checked':''}>Keep marked as sample research</label></div></div><div class="form-errors" id="form-errors" hidden role="alert"></div><div class="board-actions"><button type="submit" class="primary-button">${svg('check')}Save research</button><button type="button" class="secondary-button" id="editor-cancel">Cancel</button></div><p class="tiny-copy">Saved only in this browser. Export the collection for a durable copy and to share it with your team.</p></form></div>`);
-}
-function validateSite(raw,index) {
-  if(!raw || typeof raw!=='object') throw new Error(`Record ${index+1} is not an object.`);
-  const string=(value,key,max=3000)=>{ if(typeof value!=='string'||!value.trim()||value.length>max) throw new Error(`Record ${index+1}: ${key} is missing or too long.`); return value.trim(); };
-  const site={...raw};
-  if(raw.aliases != null && !Array.isArray(raw.aliases)) throw new Error(`Record ${index+1}: aliases must be a list of names.`);
-  site.aliases = (raw.aliases || []).map(alias=>string(alias,'alias',120)).slice(0,20);
-  site.id=string(raw.id,'ID',100);if(!/^[a-z0-9][a-z0-9_-]*$/.test(site.id)) throw new Error(`Record ${index+1}: ID must contain lowercase letters, numbers, hyphens, or underscores.`);
-  site.name=string(raw.name,'name',100);site.region=string(raw.region,'region',120);site.periodLabel=string(raw.periodLabel,'date range',150);
-  site.lat=Number(raw.lat);site.lon=Number(raw.lon);if(!Number.isFinite(site.lat)||!Number.isFinite(site.lon)||site.lat<38||site.lat>57||site.lon<43||site.lon>91) throw new Error(`Record ${index+1}: coordinates must fall within this atlas (38–57° N, 43–91° E).`);
-  site.description=string(raw.description,'description');site.evidence=string(raw.evidence,'evidence');site.significance=string(raw.significance,'relevance');
-  if(!Array.isArray(raw.facts)||!raw.facts.length||raw.facts.length>12) throw new Error(`Record ${index+1}: include 1–12 facts.`);
-  site.facts=raw.facts.map(f=>string(f,'fact',800));
-  if(!Array.isArray(raw.sources)||!raw.sources.length||raw.sources.length>12) throw new Error(`Record ${index+1}: include at least one source.`);
-  site.sources=raw.sources.map(s=>{const url=safeURL(s.url);if(!url) throw new Error(`Record ${index+1}: use an https:// or http:// source URL.`);return {title:string(s.title,'source title',200),url};});
-  site.periods=Array.isArray(raw.periods)?[...new Set(raw.periods.filter(p=>p in periodNames))]:[];site.motifs=Array.isArray(raw.motifs)?[...new Set(raw.motifs.filter(p=>p in motifNames))]:[];
-  if(!site.periods.length||!site.motifs.length) throw new Error(`Record ${index+1}: choose at least one period and motif.`);
-  site.sample=raw.sample!==false;
-  return site;
-}
-function saveEditor(form) {
-  const data=new FormData(form), old=state.sites.find(s=>s.id===form.dataset.editing);
-  let id=old?.id || normalize(data.get('name')).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,70) || `place-${Date.now()}`;
-  if(!old && state.sites.some(s=>s.id===id)) id+=`-${Date.now().toString(36)}`;
-  try {
-    const raw={...old,id,name:data.get('name'),region:data.get('region'),lat:data.get('lat'),lon:data.get('lon'),periodLabel:data.get('periodLabel'),periods:data.getAll('periods'),motifs:data.getAll('motifs'),description:data.get('description'),facts:String(data.get('facts')).split('\n').map(s=>s.trim()).filter(Boolean),evidence:data.get('evidence'),significance:data.get('significance'),sources:String(data.get('sources')).split('\n').filter(s=>s.trim()).map(line=>{const split=line.indexOf('|');return {title:line.slice(0,split).trim(),url:line.slice(split+1).trim()};}),sample:data.has('sample'),contributor:String(data.get('contributor')||'').trim(),coordinateNote:old?.coordinateNote || 'Representative coordinate supplied by the research contributor.'};
-    const site=validateSite(raw,0);
-    const i=state.sites.findIndex(s=>s.id===id); if(i<0)state.sites.push(site);else state.sites[i]=site;
-    const persisted=writeLocal(KEYS.collection,state.sites);updateRegions();$('#content-dialog').close();resetFilters();selectSite(id);toast(persisted?'Research saved in this browser. Export a copy when ready.':'Research updated for this session. Export it before leaving.');
-  } catch(error){$('#form-errors').textContent=error.message;$('#form-errors').hidden=false;}
-}
-function exportCollection() {
-  const data={format:'tamga-collection',version:1,title:'TAMĞA — Kazakhstan petroglyph collection',exportedAt:new Date().toISOString(),sites:state.sites,notes:state.notes,saved:[...state.saved],notice:'Sample research must be reviewed. Representative site coordinates are not surveyed panels. Notes and edits are browser-local until shared by export.'};
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='tamga-research-collection.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Collection exported, including notes and saved places.');
-}
-async function reviewImport(file) {
-  if(!file)return;
-  try{
-    if(file.size>5*1024*1024)throw new Error('Use a JSON collection smaller than 5 MB.');
-    const parsed=JSON.parse(await file.text());const rows=Array.isArray(parsed)?parsed:parsed.sites;
-    if(!Array.isArray(rows)||!rows.length||rows.length>200) throw new Error('The file must contain 1–200 site records.');
-    const sites=rows.map(validateSite);if(new Set(sites.map(s=>s.id)).size!==sites.length)throw new Error('The collection contains duplicate site IDs.');
-    const replaced=sites.filter(s=>state.sites.some(x=>x.id===s.id));
-    showDialog(`<div class="dialog-content-pad"><div class="eyebrow">REVIEW IMPORT</div><h2 class="dialog-title">Bring the research together.</h2><p class="dialog-subtitle">${sites.length} valid ${sites.length===1?'record':'records'} found in ${escapeHTML(file.name)}. ${sites.length-replaced.length} will be added; ${replaced.length} will replace local records with matching IDs.</p><div class="team-guidance">Export your current collection first if you need a copy of the versions that will be replaced. Personal notes in the import replace notes only for matching site IDs.</div><div class="workspace-site-list">${sites.map(s=>`<div class="workspace-site"><div><strong>${escapeHTML(s.name)}</strong><span>${state.sites.some(x=>x.id===s.id)?'Replace existing record':'Add new record'} · ${escapeHTML(s.region)}</span></div></div>`).join('')}</div><div class="board-actions"><button class="primary-button" id="confirm-import">Merge ${sites.length} records</button><button class="secondary-button" id="backup-before-import">Export current collection</button><button class="secondary-button" id="cancel-import">Cancel</button></div></div>`);
-    $('#backup-before-import').onclick=exportCollection;$('#cancel-import').onclick=showWorkspace;
-    $('#confirm-import').onclick=()=>{
-      const merged=new Map(state.sites.map(s=>[s.id,s]));sites.forEach(s=>merged.set(s.id,s));state.sites=[...merged.values()];
-      if(parsed.notes&&typeof parsed.notes==='object') sites.forEach(s=>{if(typeof parsed.notes[s.id]==='string')state.notes[s.id]=parsed.notes[s.id].slice(0,20000);});
-      if(Array.isArray(parsed.saved))parsed.saved.filter(id=>merged.has(id)).forEach(id=>state.saved.add(id));
-      const persisted=[writeLocal(KEYS.collection,state.sites),writeLocal(KEYS.notes,state.notes),writeLocal(KEYS.saved,[...state.saved])].every(Boolean);updateRegions();resetFilters();closeDetail();showWorkspace();toast(persisted?'Collection merged and saved in this browser.':'Collection merged for this session. Export it before leaving.');
-    };
-  }catch(error){toast(`Import could not be completed: ${error.message}`);}
-}
-function startPresentation() {
-  $('#content-dialog').close();closeSidebar();state.presentation=true;document.body.classList.add('presentation-mode');state.discovery=false;
-  const banner=document.createElement('div');banner.className='presentation-banner';banner.id='presentation-banner';banner.innerHTML=`<strong>Seminar mode</strong><span class="timer" id="presentation-timer">2:00</span><button id="toggle-timer">Start timer</button><button id="reset-timer">Reset</button><button id="exit-presentation">Exit</button>`;$('#map-main').append(banner);
-  secondsLeft=120;timerRunning=false;renderList();requestAnimationFrame(()=>{resetView();if(state.selected)centerSite(state.sites.find(s=>s.id===state.selected));});
-}
-function exitPresentation(){state.presentation=false;document.body.classList.remove('presentation-mode');$('#presentation-banner')?.remove();clearInterval(presentationInterval);timerRunning=false;resetView();}
-function updateTimer(){const el=$('#presentation-timer');if(el)el.textContent=`${Math.floor(secondsLeft/60)}:${String(secondsLeft%60).padStart(2,'0')}`;}
-function toggleTimer(){timerRunning=!timerRunning;$('#toggle-timer').textContent=timerRunning?'Pause':'Resume';clearInterval(presentationInterval);if(timerRunning){if(secondsLeft===0)secondsLeft=120;presentationInterval=setInterval(()=>{secondsLeft--;updateTimer();if(secondsLeft<=0){clearInterval(presentationInterval);timerRunning=false;$('#toggle-timer').textContent='Restart';toast('Two minutes complete. Switch to the next speaker.');}},1000);}}
+const $=s=>document.querySelector(s);
+const map=$('#map'), panel=$('#panel'), land=$('#land'), article=$('article');
+const pins=$('#pins'), names=$('#place-names'), directory=$('#directory');
+const width=66, height=42, west=33, north=64, aspect=92/68;
+const clamp=(a,b,c)=>Math.min(c,Math.max(a,b));
+let w,h,base,z=1,scale,lon,lat,selected=null,previous=null;
+const defaultCenter=()=>[66.65,w<h*.9?43.1:43.65];
+const position=(x,y)=>[(x-lon)*scale+w/2,(lat-y)*scale*aspect+h/2];
+const geographic=(x,y)=>[lon+(x-w/2)/scale,lat-(y-h/2)/(scale*aspect)];
+const overlap=(a,b,pad=0)=>a[0]<b[2]+pad && a[2]+pad>b[0] && a[1]<b[3]+pad && a[3]+pad>b[1];
+const box=(x,y,r)=>[x-r,y-r,x+r,y+r];
 
-// All interactions are local. External links only open their cited source pages.
-document.addEventListener('click',event=>{
-  const button=event.target.closest('button');if(!button)return;
-  if(button.dataset.open){selectSite(button.dataset.open);return;}
-  if(button.dataset.marker){selectSite(button.dataset.marker);return;}
-  if(button.dataset.save){toggleSave(button.dataset.save);return;}
-  if(button.dataset.edit){showEditor(button.dataset.edit);return;}
-  if(button.dataset.tab){state.detailTab=button.dataset.tab;renderDetail();return;}
-  if(button.dataset.cluster){const sites=button.dataset.cluster.split(',').map(id=>state.sites.find(s=>s.id===id));const p=sites.reduce((v,s)=>{const q=pointOnScreen(s);return {x:v.x+q.x/sites.length,y:v.y+q.y/sites.length};},{x:0,y:0});zoomAt(1.9,p.x,p.y);return;}
-  if(button.dataset.motif){const m=button.dataset.motif;state.motifs.has(m)?state.motifs.delete(m):state.motifs.add(m);syncFilterUI();renderList();return;}
-  if(button.dataset.period){state.period=button.dataset.period;syncFilterUI();renderList();return;}
-  const actions={
-    'nav-map':()=>{state.journal=false;renderList();},
-    'nav-saved':()=>{state.journal=true;state.query='';state.region='all';state.motifs.clear();state.period='all';syncFilterUI();renderList();if(innerWidth<=900){$('#sidebar').classList.add('open');$('#sidebar-scrim').hidden=false;}},
-    'nav-seminar':showBoard,'sources-button':showSources,'workspace-button':showWorkspace,
-    'reset-filters':()=>resetFilters(true),'map-clear-filters':()=>resetFilters(),'empty-reset':()=>resetFilters(),
-    'zoom-in':()=>zoomAt(1.35),'zoom-out':()=>zoomAt(1/1.35),'reset-view':()=>{closeDetail();resetView();},
-    'dismiss-discovery':()=>{state.discovery=false;$('#discovery-card').hidden=true;},
-    'discover-tanbaly':()=>selectSite('tanbaly'),
-    'layers-button':()=>{const p=$('#layers-popover');p.hidden=!p.hidden;button.setAttribute('aria-expanded',!p.hidden);},
-    'fullscreen-button':async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{toast('Full screen is unavailable here. Try Seminar board → Presentation mode.');}},
-    'open-sidebar':()=>{$('#sidebar').classList.add('open');$('#sidebar-scrim').hidden=false;},'close-sidebar':closeSidebar,
-    'detail-close':()=>closeDetail(),'dialog-close':()=>$('#content-dialog').close(),
-    'save-notes':()=>{state.notes[state.selected]=$('#site-notes').value;const saved=writeLocal(KEYS.notes,state.notes);toast(saved?'Notes saved in this browser.':'Notes kept for this session. Export them before leaving.');},
-    'map-help':showHelp,'period-info':showPeriods,'help-close':()=>$('#content-dialog').close(),'help-sources':showSources,
-    'start-presentation':startPresentation,'print-board':()=>window.print(),'board-workspace':showWorkspace,
-    'add-site':()=>showEditor(''),'export-collection':exportCollection,'import-collection':()=>$('#import-file').click(),
-    'editor-cancel':showWorkspace,'exit-presentation':exitPresentation,'toggle-timer':toggleTimer,
-    'reset-timer':()=>{clearInterval(presentationInterval);secondsLeft=120;timerRunning=false;$('#toggle-timer').textContent='Start timer';updateTimer();}
+const list=directory.querySelector('nav');
+const trigger=directory.querySelector('summary');
+const grouped=[...sites].sort((a,b)=>a.country.localeCompare(b.country)||a.name.localeCompare(b.name));
+let lastCountry='';
+for(const s of grouped){
+  if(s.country!==lastCountry){
+    lastCountry=s.country;
+    const country=document.createElement('h3');
+    country.textContent=s.country;
+    list.append(country);
+  }
+  const item=document.createElement('button');
+  item.innerHTML='<svg class="motif" aria-hidden="true" viewBox="0 0 40 40"><use href="#'+s.icon+'"/></svg>'+s.name;
+  item.onclick=()=>{
+    directory.open=false;
+    choose(s,true,true);
   };
-  actions[button.id]?.();
-});
-$('.brand').addEventListener('click',event=>{event.preventDefault();resetFilters();closeDetail();resetView();});
-$('#site-search').addEventListener('input',event=>{state.query=event.target.value;renderList();});
-$('#region-filter').addEventListener('change',event=>{state.region=event.target.value;renderList();});
-$('#show-labels').addEventListener('change',event=>{state.labels=event.target.checked;scheduleMap();});
-$('#show-route').addEventListener('change',event=>{state.route=event.target.checked;scheduleMap();});
-$('#sidebar-scrim').addEventListener('click',closeSidebar);
-document.addEventListener('submit',event=>{if(event.target.id==='site-form'){event.preventDefault();saveEditor(event.target);}});
-document.addEventListener('change',event=>{if(event.target.id==='import-file')reviewImport(event.target.files[0]);});
-$('#content-dialog').addEventListener('click',event=>{if(event.target===event.currentTarget){const r=event.currentTarget.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)event.currentTarget.close();}});
-document.addEventListener('click',event=>{if(!event.target.closest('#layers-popover')&&!event.target.closest('#layers-button')){$('#layers-popover').hidden=true;$('#layers-button').setAttribute('aria-expanded','false');}});
-document.addEventListener('keydown',event=>{
-  const editing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
-  if(event.key==='Escape'&&!$('#content-dialog').open){if(state.presentation)exitPresentation();else if(state.selected)closeDetail();else closeSidebar();}
-  if(event.key==='/'&&!editing&&!$('#content-dialog').open){event.preventDefault();if(innerWidth<=900){$('#sidebar').classList.add('open');$('#sidebar-scrim').hidden=false;}$('#site-search').focus();}
-});
-viewport.addEventListener('keydown',event=>{if(event.target!==viewport)return;const shifts={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]};if(shifts[event.key]){event.preventDefault();state.x+=shifts[event.key][0];state.y+=shifts[event.key][1];scheduleMap();}else if(['+','=','-','0'].includes(event.key)){event.preventDefault();if(event.key==='0')resetView();else zoomAt(event.key==='-'?1/1.2:1.2);}});
-viewport.addEventListener('wheel',event=>{event.preventDefault();const box=viewport.getBoundingClientRect();zoomAt(Math.exp(-Math.max(-160,Math.min(160,event.deltaY))*.0023),event.clientX-box.left,event.clientY-box.top);},{passive:false});
-const pointers=new Map();let lastPinch=0;
-viewport.addEventListener('pointerdown',event=>{if(event.target.closest('button'))return;pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});viewport.setPointerCapture(event.pointerId);viewport.classList.add('dragging');if(pointers.size===2){const p=[...pointers.values()];lastPinch=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);}});
-viewport.addEventListener('pointermove',event=>{if(!pointers.has(event.pointerId))return;const last=pointers.get(event.pointerId);pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});if(pointers.size===1){state.x+=event.clientX-last.x;state.y+=event.clientY-last.y;scheduleMap();}else if(pointers.size===2){const p=[...pointers.values()],distance=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y),box=viewport.getBoundingClientRect();if(lastPinch>0)zoomAt(distance/lastPinch,(p[0].x+p[1].x)/2-box.left,(p[0].y+p[1].y)/2-box.top);lastPinch=distance;}});
-['pointerup','pointercancel','lostpointercapture'].forEach(type=>viewport.addEventListener(type,event=>{pointers.delete(event.pointerId);if(pointers.size<2)lastPinch=0;if(!pointers.size)viewport.classList.remove('dragging');}));
-viewport.addEventListener('dblclick',event=>{if(event.target.closest('button'))return;const box=viewport.getBoundingClientRect();zoomAt(1.65,event.clientX-box.left,event.clientY-box.top);});
-let previousWidth=0,previousHeight=0;
-new ResizeObserver(()=>{const width=viewport.clientWidth,height=viewport.clientHeight;if(width===previousWidth&&height===previousHeight)return;previousWidth=width;previousHeight=height;resetView();if(state.selected){const s=state.sites.find(s=>s.id===state.selected);if(s)centerSite(s);}}).observe(viewport);
-async function init(){
-  try{
-    const response=await fetch('assets/sites.json');if(!response.ok)throw new Error('The collection could not be loaded.');
-    const data=await response.json();state.defaultSites=data.map(validateSite);
-    const cached=readLocal(KEYS.collection,null);
-    try{state.sites=Array.isArray(cached)&&cached.length?cached.map(validateSite):structuredClone(state.defaultSites);}catch{state.sites=structuredClone(state.defaultSites);toast('A saved collection could not be read. The original sample set is available.');}
-    const creditResponse=await fetch('assets/visual-credits.json');if(creditResponse.ok)credits=await creditResponse.json();
-    updateRegions();resetView();renderList();
-    const hash=location.hash.match(/^#site=(.+)$/);if(hash){const id=decodeURIComponent(hash[1]);if(state.sites.some(s=>s.id===id))selectSite(id);}
-  }catch(error){$('#site-list').innerHTML=`<div class="empty-list"><h3>The atlas could not load.</h3><p>${escapeHTML(error.message)}</p><button onclick="location.reload()">Reload the atlas</button></div>`;$('#result-count').textContent='Collection unavailable';$('#discovery-card').hidden=true;}
+  list.append(item);
+  s.item=item;
 }
-init();
+directory.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&directory.open){
+    e.preventDefault();e.stopPropagation();directory.open=false;trigger.focus();return;
+  }
+  if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+  e.preventDefault();e.stopPropagation();
+  directory.open=true;
+  const items=[...list.querySelectorAll('button')];
+  const index=items.indexOf(document.activeElement);
+  const target=e.key==='Home'?0:e.key==='End'?items.length-1:
+    (index+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;
+  items[target].focus();
+});
+document.addEventListener('pointerdown',e=>{
+  if(!directory.contains(e.target))directory.open=false;
+});
+document.addEventListener('focusin',e=>{
+  if(!directory.contains(e.target))directory.open=false;
+});
+directory.addEventListener('toggle',()=>{if(directory.open)list.scrollTop=0});
+for(const s of sites) {
+  const pin=document.createElement('button');
+  pin.className='pin'; pin.id='pin-'+s.id;
+  pin.setAttribute('aria-label',s.name+', '+s.country);
+  pin.setAttribute('aria-controls','panel');
+  pin.setAttribute('aria-expanded','false');
+  pin.innerHTML='<span class="medal"><svg class="motif" aria-hidden="true" viewBox="0 0 40 40"><use href="#'+s.icon+'"/></svg></span><span class="name">'+s.name+'</span>';
+  pin.onclick=()=>choose(selected===s?null:s);
+  pins.append(pin);
+  s.pin=pin;
+}
+const locations=[
+  // text, longitude, latitude, size at the reference scale, rotation, type
+  ['Kazakhstan',64.7,50.02,29,-3,'major'],
+  ['Uzbekistan',63.27,42.85,18,19,'country'],
+  ['Kyrgyzstan',77.18,41.57,17,-5,'country'],
+  ['Tajikistan',70.32,38.59,17,-5,'country'],
+  ['Turkmenistan',58.78,39.16,18,7,'country'],
+  ['Caspian Sea',50.99,42.58,23,77,'water sea'],
+  ['Lake Balkhash',76.10,46.98,16,-7,'water'],
+  ['Aral Sea',59.59,46.99,15,0,'water'],
+  ['China',83,39,22,0,'neighbor'],
+  ['Iran',55.93,34.68,21,0,'neighbor'],
+  ['Afghanistan',66.9,35.46,17,-6,'neighbor'],
+  ['Tian Shan',81.35,42.45,15,-10,'range'],
+  ['Russia',61.1,54.9,23,-5,'neighbor'],
+  ['Syr Darya',64.63,44.94,14,31,'water'],
+  ['Amu Darya',62.55,40.72,14,45,'water'],
+  ['Altai',85.2,49.99,16,13,'range'],
+  ['Pamir',75.7,38.47,15,10,'range'],
+  ['Kyzylkum',63.44,41.82,13,17,'desert'],
+  ['Karakum',59,38.55,13,9,'desert'],
+  ['Ustyurt',55.68,44.61,14,-4,'desert'],
+  ['Ural',51.9,49.25,14,-66,'water'],
+  ['Issyk-Kul',77.68,42.89,14,-7,'water',48],
+  ['Irtysh',78.64,51.85,14,36,'water'],
+  ['Saryarka',72.8,48.45,15,-8,'desert',43],
+  ['Lake Zaysan',83.87,48.13,14,4,'water',46],
+  ['Fergana Range',74.31,40.63,14,46,'range',85],
+  ['Chu-Ili Mountains',75.3,44.18,14,-31,'range',98],
+  ['Karatau',68.88,43.48,14,39,'range',95],
+  ['Wakhan Valley',72,36.76,14,-9,'range',105],
+  ['Kopet Dag',57.82,37.73,14,15,'range',50],
+  ['Pakistan',73,33.7,19,0,'neighbor'],
+  ['India',78.48,31,22,0,'neighbor'],
+  ['Mongolia',94,47.5,21,0,'neighbor']
+].map(([title,x,y,size,angle,type,min=0])=>{
+  const el=document.createElement('span');
+  el.className='label '+type; el.textContent=title;
+  el.style.setProperty('--tilt',angle+'deg'); names.append(el);
+  return {el,x,y,size,angle,type,min};
+});
+
+function measure(){
+  w=map.clientWidth;h=map.clientHeight;
+  const narrow=w<h*1.10;
+  base=Math.max(w/width,h/(height*aspect),Math.min(w/(narrow?25.5:38.6),h/(aspect*17.4)));
+  if(!lon) [lon,lat]=defaultCenter();
+  if(z===1&&atHome) [lon,lat]=defaultCenter();
+  scale=base*z;
+  for(const s of sites){
+    s.pin.hidden=false;
+    s.pin.className='pin';
+  }
+  for(const s of sites){
+    s.size=s.pin.offsetWidth;
+    s.nameWidth=s.pin.lastElementChild.offsetWidth;
+    s.nameHeight=s.pin.lastElementChild.offsetHeight;
+  }
+}
+function panelContent(s) {
+  const photo=s.photo?'<figure><img src="assets/photos/'+s.photo+'.webp" alt="'+s.caption+'" draggable="false"><figcaption>'+s.caption+' · <a href="https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(s.file)+'">'+s.credit+'</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · resized, WebP</figcaption></figure>':'';
+  const refs=s.refs.map(k=>{
+    const [label,link,note]=sources[k];
+    return '<p><a href="'+link+'">'+label+'</a><small>'+note+'</small></p>';
+  }).join('');
+  const context=s.refs.some(k=>sources[k][1].startsWith(tentative))?
+    '<p>National submissions on UNESCO’s Tentative List describe proposed sites. Inclusion on that list does not confer World Heritage status.</p>':'';
+  article.innerHTML='<p class="country">'+s.country+'</p><h2 id="site-name" tabindex="-1">'+s.name+'</h2><p class="region">'+s.region+'</p>'+photo+
+    '<ul>'+s.facts.map(f=>'<li>'+f+'</li>').join('')+'</ul>'+
+    '<h3>Reading the evidence</h3><p>'+s.reading+'</p>'+
+    '<h3>Kazakhstan today</h3><p>'+s.relevance+'</p>'+
+    '<p class="term">A <strong>petroglyph</strong> is an image made by cutting, pecking or scratching the surface of a rock.</p>'+
+    '<details><summary>Sources &amp; interpretation</summary>'+refs+context+
+    '<p><a href="https://openu.kz/kz/book/sapiens-adamzattyng-qysqasha-tarihy">Yuval Noah Harari, <i>Sapiens</i></a> (HarperCollins, 2018, assigned pp. 11–167), chapter 3. Harari asks how much surviving objects can tell us about past beliefs. Here we apply that question to later Central Asian carvings.</p>'+
+    '<p>Archaeologists compare carving techniques, styles and overlapping lines. Weathering and later additions can obscure the earliest marks.</p>'+
+    '<p>Survey chapters appear in Jean Clottes, ed., <i>Rock Art in Central Asia</i> (ICOMOS, 2011).</p>'+
+    '<small>Map data from <a href="https://www.naturalearthdata.com/">Natural Earth</a>. Modern borders and approximate locations give geographic context. Mountain drawings and marker symbols are illustrations.</small></details>'+
+    '<details><summary>CS-2603 · Group credits</summary><p><b>History of Kazakhstan</b><br>Seminar 1 · Part 2 · Task 1</p><p>Yeskendir Kambar<br>Yegor Shevnin<br>Anatoliy Kaliyev<br>Amina Syrlybayeva</p>'+
+    '<p><b>AI disclosure</b><br>We used ChatGPT (Codex) to compare our research notes with published sources, draft and organise the English entries, and design, code and test the interactive map.</p></details>';
+  for(const a of article.querySelectorAll('a')){a.target='_blank';a.rel='noopener noreferrer'}
+  article.scrollTop=0;
+}
+
+let atHome=true;
+function draw(){
+  scale=base*z;
+  const dx=w/2/scale,dy=h/2/scale/aspect;
+  lon=clamp(west+dx,lon,west+width-dx);
+  lat=clamp(north-height+dy,lat,north-dy);
+  const [left,top]=position(west,north);
+  land.style.transform='translate('+left+'px,'+top+'px) scale('+scale/68+')';
+  $('#plus').disabled=z>=12;
+  $('#minus').disabled=z<=.701||scale<=Math.max(w/width,h/height/aspect)+.001;
+  const title=$('h1');
+  const origin=map.getBoundingClientRect();
+  const rect=el=>{const r=el.getBoundingClientRect();return [r.left-origin.left,r.top-origin.top,r.right-origin.left,r.bottom-origin.top]};
+  const occupied=[rect(trigger),rect($('#zoom'))],heading=rect(title);
+  let showTitle=z<=1.08&&h>=395&&w>=330&&(!selected||w>610);
+  const primary=[],extras=[];
+  for(const s of sites){
+    const [x,y]=position(s.x,s.y);
+    s.px=x;s.py=y;
+    s.pin.hidden=true;
+    if(x<0||y<0||x>w||y>h)continue;
+    if(s!==selected && (x<s.size*.42||y<s.size*.42||x>w-s.size*.42||y>h-s.size*.42))continue;
+    if(s.detail&&s!==selected) {if(z>=1.24) extras.push(s)}
+    else primary.push(s);
+  }
+  primary.sort((a,b)=>Number(b===selected)-Number(a===selected));
+  const visible=[];
+  for(const s of [...primary,...extras]){
+    const x=s.px,y=s.py,r=s.size/2;
+    const b=box(x,y,r+2);
+    if(s!==selected&&occupied.some(o=>overlap(b,o,2)))continue;
+    if(overlap(b,heading,7))showTitle=false;
+    occupied.push(b); visible.push(s);
+    s.pin.hidden=false;s.pin.style.left=x+'px';s.pin.style.top=y+'px';
+  }
+  title.style.visibility=showTitle?'visible':'hidden';
+  if(showTitle)occupied.push(heading);
+  for(const s of visible){
+    const x=s.px,y=s.py,r=s.size/2,hw=s.nameWidth/2,hh=s.nameHeight/2;
+    const offset=w<500?6:11;
+    const pref=w<620?({'tamgaly':'side-l','saimaluu-tash':'side-l','sarmishsay':'side-l','kyrk-deshik':'above','langar':'side-r','terekty-aulie':'above'}[s.id]||''):'';
+    let found=false;
+    for(const side of new Set([pref,'','side-r','side-l','above'])){
+      const a=x+(side==='side-r'?1:side==='side-l'?-1:0)*(r+offset+hw);
+      const b=y+(side===''?1:side==='above'?-1:0)*(r+8+hh);
+      const bounds=[a-hw,b-hh,a+hw,b+hh];
+      if(bounds[0]<10||bounds[2]>w-10||bounds[1]<10||bounds[3]>h-10||occupied.some(o=>overlap(o,bounds,3)))continue;
+      s.pin.className='pin '+side; occupied.push(bounds);found=true;break;
+    }
+    s.pin.lastElementChild.style.visibility=found?'visible':'hidden';
+    s.pin.title=found?'':s.name+' · '+s.country;
+  }
+  renderText(occupied);
+}
+const pen=document.createElement('canvas').getContext('2d');
+function renderText(occupied){
+  for(const {el,x,y,size,angle,type,min} of locations) {
+    const compact=scale<24;
+    const [a,b]=position(compact&&type==='major'?64:x,compact&&type==='major'?51.2:y);
+    el.style.visibility='hidden';
+    if(scale<min||a<0||a>w||b<0||b>h)continue;
+    const country=['major','country','neighbor'].includes(type);
+    const em=clamp(type==='major'?17:country?11:10,size*Math.pow(scale/36,.61),size*1.55);
+    pen.font=country?'600 '+em+'px "Cormorant Garamond", Georgia':'italic '+em+'px Georgia';
+    const spacing=country?(type==='country'?(compact?.095:.21):.29):type==='water'?.09:.23;
+    if(type==='country')el.style.letterSpacing=spacing+'em';
+    const tw=pen.measureText(country?el.textContent.toUpperCase():el.textContent).width+spacing*em*el.textContent.length;
+    const sin=Math.abs(Math.sin(angle*Math.PI/180)),cos=Math.abs(Math.cos(angle*Math.PI/180));
+    const sx=(tw*cos+em*sin)/2,sy=(tw*sin+em*cos)/2;
+    const shifts=type==='country'?[[0,0],[-.45,.25],[.6,.18],[-1.15,-.15],[1.15,-.12],[-1.5,.45],[.05,-.42]]:[[0,0]];
+    for(const [u,v] of shifts){
+      const cx=a+u*scale,cy=b-v*scale*aspect;
+      const r=[cx-sx,cy-sy,cx+sx,cy+sy];
+      if(r[0]<9||r[1]<9||r[2]>w-9||r[3]>h-9||occupied.some(o=>overlap(o,r,3)))continue;
+      occupied.push(r);el.style.visibility='visible';
+      el.style.left=cx+'px';el.style.top=cy+'px';el.style.setProperty('--size',em+'px');
+      break;
+    }
+  }
+}
+function bringIntoView(s){
+  const [x,y]=position(s.x,s.y);
+  const margin=Math.min(w*.32,Math.max(100,s.nameWidth*.62));
+  const nx=clamp(margin,x,w-margin),ny=clamp(75,y,h-84);
+  lon+=(x-nx)/scale;lat-=(y-ny)/scale/aspect;
+}
+function choose(site,update=true,center=false){
+  const was=selected;
+  if(!was&&site)previous={lon,lat,z,atHome};
+  selected=site;
+  panel.hidden=!site;
+  for(const s of sites){
+    s.pin.setAttribute('aria-expanded',String(s===site));
+    s.item.setAttribute('aria-current',String(s===site));
+  }
+  if(site){
+    panelContent(site);measure();
+    if(center){
+      atHome=false;lon=site.x;lat=site.y;z=site.detail?Math.max(4,110/base):1.8;
+      scale=base*z;
+    }else if(atHome){
+      [lon,lat]=defaultCenter();
+      if(w<560||h<430){lon=site.x;lat=site.y;atHome=false;z=Math.min(3,Math.max(1.4,30/base));scale=base*z}
+    }
+    bringIntoView(site);
+    draw();
+    $('#site-name').focus({preventScroll:true});
+  }else{
+    if(previous) ({lon,lat,z,atHome}=previous);
+    previous=null;measure();draw();
+    (was&&!was.pin.hidden?was.pin:map).focus({preventScroll:true});
+  }
+  if(update){
+    const url=new URL(location.href);url.hash=site?site.id:'';
+    try{history.replaceState(null,'',url.href)}catch{}
+  }
+}
+function readHash(){
+  const id=location.hash.slice(1).toLowerCase().replace(/^tanbaly$/,'tamgaly');
+  const site=sites.find(s=>s.id===id)||null;
+  if(site!==selected){
+    choose(site,false,!!site);
+  }
+}
+function home(){
+  if(selected)choose(null);
+  atHome=true;z=1;[lon,lat]=defaultCenter();
+  draw();
+}
+function zoom(next,x=w/2,y=h/2){
+  const [a,b]=geographic(x,y);
+  z=clamp(Math.max(.7,w/width/base,h/height/aspect/base),next,12);
+  atHome=false;
+  lon=a-(x-w/2)/(base*z);
+  lat=b+(y-h/2)/(base*z*aspect);
+  draw();
+}
+function step(mult){
+  let [x,y]=selected?position(selected.x,selected.y):[w/2,h/2];
+  if(x<0||x>w||y<0||y>h){x=w/2;y=h/2}
+  zoom(z*mult,x,y);
+}
+$('#plus').onclick=()=>step(1.45);
+$('#minus').onclick=()=>step(1/1.45);
+$('#reset').onclick=()=>{
+  directory.open=false;
+  if(selected)choose(null);
+  home();trigger.focus({preventScroll:true});
+};
+$('#close').onclick=()=>choose(null);
+const focusPoint=e=>{const r=map.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+map.addEventListener('wheel',e=>{
+  if(e.target.closest('#directory'))return;
+  e.preventDefault();
+  const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?h:1);
+  zoom(z*Math.exp(-clamp(-130,dy,130)*(e.ctrlKey?.012:.0026)),...focusPoint(e));
+},{passive:false});
+const touches=new Map();
+let anchor=null,dragged=false;
+function points(){
+  const [a,b]=touches.values();
+  return !b?[...a,0]:[(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(b[0]-a[0],b[1]-a[1])];
+}
+map.addEventListener('pointerdown',e=>{
+  if(e.button!==0||e.target.closest('#directory,#zoom'))return;
+  if(!touches.size)dragged=false;
+  if(!e.target.closest('.pin'))map.setPointerCapture(e.pointerId);
+  touches.set(e.pointerId,focusPoint(e));
+  anchor=points();
+});
+map.addEventListener('pointermove',e=>{
+  if(!touches.has(e.pointerId))return;
+  touches.set(e.pointerId,focusPoint(e));
+  const [x,y,d]=points(),[a,b,old]=anchor;
+  if(!dragged&&!d&&Math.hypot(x-a,y-b)<5)return;
+  dragged=true;atHome=false;
+  map.classList.add('grab');
+  if(!map.hasPointerCapture(e.pointerId))map.setPointerCapture(e.pointerId);
+  lon-=(x-a)/scale;lat+=(y-b)/scale/aspect;
+  if(d&&old)zoom(z*d/old,x,y);else draw();
+  anchor=[x,y,d];
+});
+function release(e){
+  if(!touches.delete(e.pointerId))return;
+  if(touches.size)anchor=points();
+  else map.classList.remove('grab');
+}
+window.addEventListener('pointerup',release);
+window.addEventListener('pointercancel',release);
+map.addEventListener('click',e=>{
+  if(dragged&&e.detail>0&&!e.target.closest('#directory,#zoom')){e.stopPropagation();return}
+  if(selected&&!e.target.closest('button,#directory'))choose(null);
+},true);
+map.addEventListener('dblclick',e=>{
+  if(!e.target.closest('button,#directory'))zoom(z*1.65,...focusPoint(e));
+});
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&selected){choose(null);return}
+  if(e.metaKey||e.ctrlKey||e.altKey||panel.contains(e.target))return;
+  const arrows={ArrowDown:[0,-1],ArrowUp:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+  if(arrows[e.key]){
+    const [x,y]=arrows[e.key];atHome=false;
+    lon+=x*72/scale;lat+=y*72/scale/aspect;draw();
+  }else if(e.key==='+'||e.key==='=')step(1.45);
+  else if(e.key==='-')step(1/1.45);
+  else if(e.key==='Home'||e.key==='0')home();
+  else return;
+  e.preventDefault();
+});
+function resize(){
+  measure();
+  if(selected)bringIntoView(selected);
+  draw();
+}
+resize();readHash();
+new ResizeObserver(resize).observe(map);
+document.fonts.ready.then(resize);
+window.addEventListener('hashchange',readHash);
