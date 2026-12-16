@@ -2,7 +2,7 @@
 
 An interactive English term poster for Seminar 1, Part 2, Task 1, History of Kazakhstan. Published at [map.shevn.in](https://map.shevn.in) on GitHub Pages from the root of main.
 
-The regional view highlights Tamgaly, Saimaluu-Tash, Sarmishsay, Langar, Kyrk-Deshik and Terekty Aulie. The **All petroglyphs** menu groups all 12 sites by modern country. Additional Kazakh sites appear as you zoom into the map. Open any site for the evidence, a comparison with Kazakhstan today, sources and group credits.
+The regional view represents all 12 sites. Nearby markers merge into a numbered circle when they are too close to distinguish. Select a number to zoom in and separate its sites, or choose a site directly from **All petroglyphs**. Open any site for the evidence, a comparison with Kazakhstan today, sources and group credits.
 
 Drag the map, pinch or scroll to zoom, or use the zoom buttons. With the map focused, arrow keys move it, plus and minus zoom, and Home restores the overview. Escape closes a menu or entry. Links such as [Tamgaly](https://map.shevn.in/#tamgaly) open the corresponding entry.
 

@@ -29,3 +29,34 @@ assert.equal(image.readUInt32LE(4)+8,image.length);
 assert(!/compass|class="frame"/i.test(html));
 new vm.Script(read('app.js'));
 console.log('Checked '+sites.length+' records, '+Object.keys(sources).length+' references, map, local paths and JavaScript syntax.');
+
+// Exercise the same distance and separation calculations used by the browser.
+const {clusterPoints,separationScale}=vm.runInNewContext(
+  read('assets/clusters.js')+'\n;({clusterPoints,separationScale})',Object.create(null));
+const aspect=92/68;
+const project=(scale,dx=0)=>sites.map(site=>({site,x:(site.x-68)*scale+dx,y:(44-site.y)*aspect*scale}));
+let expanded=0;
+for(const diameter of [38,41,45,50,56,64]){
+  for(const scale of [11.5,13,16,20,24,31,38,50,65,90,120,160]){
+    const spacing=diameter+10;
+    const groups=clusterPoints(project(scale),spacing);
+    const all=groups.flatMap(g=>g.members);
+    assert.equal(all.length,sites.length);
+    assert.equal(new Set(all).size,sites.length);
+    const shifted=clusterPoints(project(scale,313),spacing);
+    const keys=gs=>gs.map(g=>g.members.map(s=>s.id).sort().join(',')).sort().join('|');
+    assert.equal(keys(groups),keys(shifted),'Panning must not change membership');
+    for(const group of groups){
+      if(group.members.length===1)continue;
+      const target=separationScale(group.members,sites,aspect,spacing+1);
+      assert(target>scale);
+      const split=clusterPoints(project(target),spacing);
+      for(const site of group.members){
+        assert(split.some(g=>g.members.length===1 && g.members[0]===site),site.id);
+      }
+      expanded++;
+    }
+  }
+}
+assert(expanded>0);
+console.log('Checked '+expanded+' cluster expansions and all site counts.');

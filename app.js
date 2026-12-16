@@ -5,7 +5,10 @@ const pins=$('#pins'), names=$('#place-names'), directory=$('#directory');
 const width=66, height=42, west=33, north=64, aspect=92/68;
 const clamp=(a,b,c)=>Math.min(c,Math.max(a,b));
 let w,h,base,z=1,scale,lon,lat,selected=null,previous=null;
-const defaultCenter=()=>[66.65,w<h*.9?43.1:43.65];
+const defaultCenter=()=>w<h*1.10?[68.65,43.1]:[66.65,43.65];
+const pinSpacing=()=>sites[0].size+10;
+const minimumZoom=()=>Math.max(.7,11.5/base,w/width/base,h/height/aspect/base);
+const maximumZoom=()=>Math.max(12,160/base);
 const position=(x,y)=>[(x-lon)*scale+w/2,(lat-y)*scale*aspect+h/2];
 const geographic=(x,y)=>[lon+(x-w/2)/scale,lat-(y-h/2)/(scale*aspect)];
 const overlap=(a,b,pad=0)=>a[0]<b[2]+pad && a[2]+pad>b[0] && a[1]<b[3]+pad && a[3]+pad>b[1];
@@ -107,9 +110,10 @@ const locations=[
 function measure(){
   w=map.clientWidth;h=map.clientHeight;
   const narrow=w<h*1.10;
-  base=Math.max(w/width,h/(height*aspect),Math.min(w/(narrow?25.5:38.6),h/(aspect*17.4)));
+  base=Math.max(11.5,w/width,h/(height*aspect),Math.min(w/(narrow?25.5:38.6),h/(aspect*17.4)));
   if(!lon) [lon,lat]=defaultCenter();
   if(z===1&&atHome) [lon,lat]=defaultCenter();
+  z=clamp(minimumZoom(),z,maximumZoom());
   scale=base*z;
   for(const s of sites){
     s.pin.hidden=false;
@@ -145,6 +149,53 @@ function panelContent(s) {
   article.scrollTop=0;
 }
 
+const clusterPins=new Map();
+function clusterButton(members){
+  const key=members.map(s=>s.id).sort().join(' ');
+  if(clusterPins.has(key))return clusterPins.get(key);
+  const pin=document.createElement('button');
+  pin.className='pin cluster';
+  pin.dataset.sites=key;
+  const title=members.map(s=>s.name).join(', ');
+  pin.title=title;
+  pin.setAttribute('aria-label','Zoom to '+members.length+' sites: '+title);
+  const count=document.createElement('span');
+  count.className='medal';
+  count.textContent=members.length;
+  pin.append(count);
+  pin.onclick=e=>expandCluster(members,e.detail===0);
+  clusterPins.set(key,pin);
+  pins.append(pin);
+  return pin;
+}
+function expandCluster(members,keyboard){
+  const startScale=scale;
+  if(selected)choose(null);
+  directory.open=false;
+  const xs=members.map(s=>s.x), ys=members.map(s=>s.y);
+  const left=Math.min(...xs),right=Math.max(...xs),bottom=Math.min(...ys),top=Math.max(...ys);
+  const diameter=sites[0].size;
+  const needed=separationScale(members,sites,aspect,pinSpacing()+1);
+  const spanX=right-left,spanY=(top-bottom)*aspect;
+  const menu=trigger.getBoundingClientRect(),viewport=map.getBoundingClientRect();
+  const safeTop=menu.bottom-viewport.top+8;
+  const pad=diameter/2+7;
+  const inset=spanY*needed+2*pad+safeTop<=h?safeTop:0;
+  const fit=Math.min((w-2*pad)/spanX,(h-2*pad-inset)/spanY);
+  const target=Math.max(needed,Math.min(fit,Math.max(startScale*1.15,needed*1.33)));
+  atHome=false;
+  z=clamp(minimumZoom(),target/base,maximumZoom());
+  lon=(left+right)/2;
+  lat=(bottom+top)/2;
+  // The upper-right menu must not cover a newly separated marker.
+  const halfY=spanY*base*z/2,halfX=spanX*base*z/2;
+  if(h/2-halfY<safeTop+pad && w/2+halfX+pad>menu.left-viewport.left){
+    if(inset)lat+=inset/(2*base*z*aspect);
+    else lon+=Math.max(0,Math.min(w/2-halfX-pad,w/2+halfX+pad-(menu.left-viewport.left)))/(base*z);
+  }
+  draw();
+  (keyboard?members[0].pin:map).focus({preventScroll:true});
+}
 let atHome=true;
 function draw(){
   scale=base*z;
@@ -153,33 +204,39 @@ function draw(){
   lat=clamp(north-height+dy,lat,north-dy);
   const [left,top]=position(west,north);
   land.style.transform='translate('+left+'px,'+top+'px) scale('+scale/68+')';
-  $('#plus').disabled=z>=12;
-  $('#minus').disabled=z<=.701||scale<=Math.max(w/width,h/height/aspect)+.001;
+  $('#plus').disabled=z>=maximumZoom()-.001;
+  $('#minus').disabled=z<=minimumZoom()+.001;
   const title=$('h1');
   const origin=map.getBoundingClientRect();
   const rect=el=>{const r=el.getBoundingClientRect();return [r.left-origin.left,r.top-origin.top,r.right-origin.left,r.bottom-origin.top]};
   const occupied=[rect(trigger),rect($('#zoom'))],heading=rect(title);
   let showTitle=z<=1.08&&h>=395&&w>=330&&(!selected||w>610);
-  const primary=[],extras=[];
-  for(const s of sites){
-    const [x,y]=position(s.x,s.y);
-    s.px=x;s.py=y;
-    s.pin.hidden=true;
-    if(x<0||y<0||x>w||y>h)continue;
-    if(s!==selected && (x<s.size*.42||y<s.size*.42||x>w-s.size*.42||y>h-s.size*.42))continue;
-    if(s.detail&&s!==selected) {if(z>=1.24) extras.push(s)}
-    else primary.push(s);
+  const points=[];
+  for(const site of sites){
+    const [x,y]=position(site.x,site.y);
+    if(x>=0 && y>=0 && x<=w && y<=h)points.push({site,x,y});
   }
-  primary.sort((a,b)=>Number(b===selected)-Number(a===selected));
-  const visible=[];
-  for(const s of [...primary,...extras]){
-    const x=s.px,y=s.py,r=s.size/2;
-    const b=box(x,y,r+2);
-    if(s!==selected&&occupied.some(o=>overlap(b,o,2)))continue;
+  const groups=clusterPoints(points,pinSpacing());
+  const active=new Set(),visible=[];
+  for(const {x,y,members} of groups){
+    const single=members.length===1;
+    const site=members[0];
+    const pin=single?site.pin:clusterButton(members);
+    const r=site.size/2;
+    const b=box(x,y,r+3);
     if(overlap(b,heading,7))showTitle=false;
-    occupied.push(b); visible.push(s);
-    s.pin.hidden=false;s.pin.style.left=x+'px';s.pin.style.top=y+'px';
+    occupied.push(b);
+    active.add(pin);
+    pin.style.left=x+'px';pin.style.top=y+'px';
+    if(single){
+      site.px=x;site.py=y;
+      visible.push(site);
+    }else{
+      pin.classList.toggle('contains-selection',members.includes(selected));
+    }
   }
+  for(const pin of pins.children)pin.hidden=!active.has(pin);
+  visible.sort((a,b)=>Number(b===selected)-Number(a===selected));
   title.style.visibility=showTitle?'visible':'hidden';
   if(showTitle)occupied.push(heading);
   for(const s of visible){
@@ -228,7 +285,7 @@ function renderText(occupied){
 function bringIntoView(s){
   const [x,y]=position(s.x,s.y);
   const margin=Math.min(w*.32,Math.max(100,s.nameWidth*.62));
-  const nx=clamp(margin,x,w-margin),ny=clamp(75,y,h-84);
+  const nx=clamp(margin,x,w-margin),ny=clamp(98,y,h-84);
   lon+=(x-nx)/scale;lat-=(y-ny)/scale/aspect;
 }
 function choose(site,update=true,center=false){
@@ -248,6 +305,14 @@ function choose(site,update=true,center=false){
     }else if(atHome){
       [lon,lat]=defaultCenter();
       if(w<560||h<430){lon=site.x;lat=site.y;atHome=false;z=Math.min(3,Math.max(1.4,30/base));scale=base*z}
+    }
+    // A narrower map or the site directory can put the selected site back
+    // inside a cluster. Keep it individually accessible when opening the panel.
+    const separated=separationScale([site],sites,aspect,pinSpacing()+6);
+    if(scale<separated){
+      atHome=false;
+      z=Math.min(maximumZoom(),separated/base);
+      scale=z*base;lon=site.x;lat=site.y;
     }
     bringIntoView(site);
     draw();
@@ -276,7 +341,7 @@ function home(){
 }
 function zoom(next,x=w/2,y=h/2){
   const [a,b]=geographic(x,y);
-  z=clamp(Math.max(.7,w/width/base,h/height/aspect/base),next,12);
+  z=clamp(minimumZoom(),next,maximumZoom());
   atHome=false;
   lon=a-(x-w/2)/(base*z);
   lat=b+(y-h/2)/(base*z*aspect);

@@ -158,3 +158,15 @@ noscript {position:absolute;bottom:16%;left:15%;right:15%;text-align:center;back
 }
 .country.label {color:#50330c; text-shadow:0 1px 1px #fff6c4,0 0 4px #fff1bc,0 0 8px #fff1bc}
 @media (pointer:coarse) {#directory button {min-height:42px}}
+/* The stacked rings distinguish a group from a single engraved motif. */
+.cluster .medal {
+  font:700 clamp(17px,1.55vw,23px)/1 var(--sans);
+  font-variant-numeric:tabular-nums;
+  color:#ffe4a9;
+  background:#204d42;
+  outline:1px solid #825922;
+  outline-offset:4px;
+  box-shadow:0 0 0 4px #f5dc95d9,inset 0 0 0 2px #244c3e,inset 0 0 0 3px #ccaa66,0 4px 9px #4f2a1566;
+}
+.cluster .medal:after {display:none}
+.cluster.contains-selection .medal {background:#853e21}
