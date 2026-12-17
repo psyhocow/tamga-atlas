@@ -234,6 +234,24 @@ const galleries = {
       "source": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%B5%D1%82%D1%80%D0%BE%D0%B3%D0%BB%D0%B8%D1%84%D1%8B_%D0%A1%D0%B0%D1%83%D1%8B%D1%81%D0%BA%D0%B0%D0%BD%D0%B4%D1%8B%D0%BA.jpg",
       "license": "CC BY-SA 4.0",
       "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "src": "assets/photos/sauyskandyk-outcrop.webp",
+      "caption": "Animal figures on a rocky outcrop at Sauyskandyk",
+      "author": "Sergey Kurochkin and Alexander Petrov",
+      "source": "https://silkadv.com/sites/default/files/Kazahstan/Pamyatniki/Yzhnui_Kazahstan/Kyzylordinskay_oblast/Sauskandyk_petr/0_5_DSC_1497-min.JPG",
+      "license": "Source attribution required",
+      "terms": "https://silkadv.com/en/content/sauiskandyk-petroglyphs",
+      "publisher": "Silk Road Adventures"
+    },
+    {
+      "src": "assets/photos/sauyskandyk-slab.webp",
+      "caption": "Carvings across a broad slab at Sauyskandyk",
+      "author": "Sergey Kurochkin and Alexander Petrov",
+      "source": "https://silkadv.com/sites/default/files/Kazahstan/Pamyatniki/Yzhnui_Kazahstan/Kyzylordinskay_oblast/Sauskandyk_petr/0_2_DSC_1445-min.JPG",
+      "license": "Source attribution required",
+      "terms": "https://silkadv.com/en/content/sauiskandyk-petroglyphs",
+      "publisher": "Silk Road Adventures"
     }
   ],
   "saimaluu-tash": [
@@ -302,6 +320,144 @@ const galleries = {
       "source": "https://commons.wikimedia.org/wiki/File:2023.03.20_Sarmishsay_013.jpg",
       "license": "CC BY-SA 4.0",
       "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  ],
+  "baikonyr": [
+    {
+      "src": "assets/photos/baikonyr-animals.webp",
+      "caption": "Dark animal silhouettes on pale rock at Baikonyr",
+      "author": "Alexander Petrov",
+      "source": "https://silkadv.com/sites/default/files/Kazahstan/Pamyatniki/Ulytauskay_obl/Baikonyr_petrogl/0_3_lawe_min.jpg",
+      "license": "Source attribution required",
+      "terms": "https://silkadv.com/en/content/rock-paintings-baikonyr",
+      "publisher": "Silk Road Adventures"
+    },
+    {
+      "src": "assets/photos/baikonyr-slabs.webp",
+      "caption": "Animal figures on the fractured slabs at Baikonyr",
+      "author": "Alexander Petrov",
+      "source": "https://silkadv.com/sites/default/files/Kazahstan/Pamyatniki/Ulytauskay_obl/Baikonyr_petrogl/0_4_5543_min.jpg",
+      "license": "Source attribution required",
+      "terms": "https://silkadv.com/en/content/rock-paintings-baikonyr",
+      "publisher": "Silk Road Adventures"
+    }
+  ],
+  "bayan-zhurek": [
+    {
+      "src": "assets/photos/bayan-zhurek-rider.webp",
+      "caption": "Horse and rider at Bayan-Zhurek",
+      "author": "Alexander Petrov",
+      "source": "https://silkadv.com/sites/default/files/Kazahstan/Pamyatniki/Yzhnui_Kazahstan/Almatinskoi_oblasti_pamytniki/Naskalnye_risunki_Almatinskoi_oblasti/Bayn_Zhurek_risunki/0_6_Votvo-min.JPG",
+      "license": "Source attribution required",
+      "terms": "https://silkadv.com/en/content/petroglyphs-bayan-zhurek",
+      "publisher": "Silk Road Adventures"
+    },
+    {
+      "src": "assets/photos/bayan-zhurek-wheels.webp",
+      "caption": "A wheeled vehicle carved into dark stone",
+      "author": "Alexander Petrov",
+      "source": "https://silkadv.com/sites/default/files/Kazahstan/Pamyatniki/Yzhnui_Kazahstan/Almatinskoi_oblasti_pamytniki/Naskalnye_risunki_Almatinskoi_oblasti/Bayn_Zhurek_risunki/0_3_Karet-min.JPG",
+      "license": "Source attribution required",
+      "terms": "https://silkadv.com/en/content/petroglyphs-bayan-zhurek",
+      "publisher": "Silk Road Adventures"
+    },
+    {
+      "src": "assets/photos/bayan-zhurek-spear.webp",
+      "caption": "A mounted figure carrying a spear",
+      "author": "Alexander Petrov",
+      "source": "https://silkadv.com/sites/default/files/Kazahstan/Pamyatniki/Yzhnui_Kazahstan/Almatinskoi_oblasti_pamytniki/Naskalnye_risunki_Almatinskoi_oblasti/Bayn_Zhurek_risunki/0_9_Zadavitkchert-min.JPG",
+      "license": "Source attribution required",
+      "terms": "https://silkadv.com/en/content/petroglyphs-bayan-zhurek",
+      "publisher": "Silk Road Adventures"
+    }
+  ],
+  "eshkiolmes": [
+    {
+      "src": "assets/photos/eshkiolmes-deer.webp",
+      "caption": "A deer with branching antlers at Eshkiolmes",
+      "author": "Alexander Petrov",
+      "source": "https://silkadv.com/sites/default/files/Kazahstan/Pamyatniki/Yzhnui_Kazahstan/Almatinskoi_oblasti_pamytniki/Naskalnye_risunki_Almatinskoi_oblasti/Eshkiolmes_Petroglify/0_4_Olesjar-min.JPG",
+      "license": "Source attribution required",
+      "terms": "https://silkadv.com/en/content/petroglyps-eshkiolmes-0",
+      "publisher": "Silk Road Adventures"
+    },
+    {
+      "src": "assets/photos/eshkiolmes-chariot.webp",
+      "caption": "A chariot with two wheels at Eshkiolmes",
+      "author": "Alexander Petrov",
+      "source": "https://silkadv.com/sites/default/files/Kazahstan/Pamyatniki/Yzhnui_Kazahstan/Almatinskoi_oblasti_pamytniki/Naskalnye_risunki_Almatinskoi_oblasti/Eshkiolmes_Petroglify/0_12_Kolesnis-min.JPG",
+      "license": "Source attribution required",
+      "terms": "https://silkadv.com/en/content/petroglyps-eshkiolmes-0",
+      "publisher": "Silk Road Adventures"
+    },
+    {
+      "src": "assets/photos/eshkiolmes-rider.webp",
+      "caption": "A rider on horseback above a crack in the rock",
+      "author": "Alexander Petrov",
+      "source": "https://silkadv.com/sites/default/files/Kazahstan/Pamyatniki/Yzhnui_Kazahstan/Almatinskoi_oblasti_pamytniki/Naskalnye_risunki_Almatinskoi_oblasti/Eshkiolmes_Petroglify/0_7_Na_Loshadi_o-min.JPG",
+      "license": "Source attribution required",
+      "terms": "https://silkadv.com/en/content/petroglyps-eshkiolmes-0",
+      "publisher": "Silk Road Adventures"
+    }
+  ],
+  "kulzhabasy": [
+    {
+      "src": "assets/photos/kulzhabasy-animals.webp",
+      "caption": "Animal carvings along a sloping slab at Kulzhabasy",
+      "author": "Alexander Petrov",
+      "source": "https://silkadv.com/sites/default/files/Kazahstan/Pamyatniki/Yzhnui_Kazahstan/Zhambylskay_oblast/Naskalnye_risunki-Zhambylskoi_oblasti/Kulzhabasy_Nask_ris/0_6_Ak-Kainar_285-min.JPG",
+      "license": "Source attribution required",
+      "terms": "https://silkadv.com/en/content/kulzhabasy-petroglyphs",
+      "publisher": "Silk Road Adventures"
+    },
+    {
+      "src": "assets/photos/kulzhabasy-panel.webp",
+      "caption": "A group of animals on a dark rock face",
+      "author": "Alexander Petrov",
+      "source": "https://silkadv.com/sites/default/files/Kazahstan/Pamyatniki/Yzhnui_Kazahstan/Zhambylskay_oblast/Naskalnye_risunki-Zhambylskoi_oblasti/Kulzhabasy_Nask_ris/0_4_Ak_Kainar_274-min.JPG",
+      "license": "Source attribution required",
+      "terms": "https://silkadv.com/en/content/kulzhabasy-petroglyphs",
+      "publisher": "Silk Road Adventures"
+    }
+  ],
+  "kyrk-deshik": [
+    {
+      "src": "assets/photos/kyrk-deshik-circles.webp",
+      "caption": "Horned animals and circles on the Butentau upland",
+      "author": "Alexander Petrov",
+      "source": "https://silkadv.com/sites/default/files/2_0830_min_0.jpg",
+      "license": "Source attribution required",
+      "terms": "https://silkadv.com/en/content/save-drawing-butentau",
+      "publisher": "Silk Road Adventures"
+    },
+    {
+      "src": "assets/photos/kyrk-deshik-outline.webp",
+      "caption": "An animal outline on pale stone at Butentau",
+      "author": "Alexander Petrov",
+      "source": "https://silkadv.com/sites/default/files/1_22866_min_0.jpg",
+      "license": "Source attribution required",
+      "terms": "https://silkadv.com/en/content/save-drawing-butentau",
+      "publisher": "Silk Road Adventures"
+    }
+  ],
+  "langar": [
+    {
+      "src": "assets/photos/langar-horns.webp",
+      "caption": "Horned animals on a narrow strip of rock at Langar",
+      "author": "Surat Toymasov",
+      "source": "https://silkadv.com/sites/default/files/1_0_3_1_6443483_3_-_kopiya-min_2.jpg",
+      "license": "Source attribution required",
+      "terms": "https://silkadv.com/en/content/petroglify-lyangara",
+      "publisher": "Silk Road Adventures"
+    },
+    {
+      "src": "assets/photos/langar-detail.webp",
+      "caption": "Detail of an engraved rock surface at Langar",
+      "author": "Pamir collection",
+      "source": "https://silkadv.com/sites/default/files/4_0303_min_0.jpg",
+      "license": "Source attribution required",
+      "terms": "https://silkadv.com/en/content/petroglyphs-pamirs-tajikistan",
+      "publisher": "Silk Road Adventures"
     }
   ]
 };

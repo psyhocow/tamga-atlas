@@ -6,7 +6,7 @@ The regional view represents all 12 sites. Nearby markers merge into a numbered 
 
 Drag the map, pinch or scroll to zoom, or use the zoom buttons. With the map focused, arrow keys move it, plus and minus zoom, and Home restores the overview. Escape closes a menu or entry. Links such as [Tamgaly](https://map.shevn.in/#tamgaly) open the corresponding entry.
 
-Tap a panel photo to open the full-window gallery. Swipe horizontally, use the arrow buttons or keys, or select a thumbnail. Close with Escape or the × button to return to the same panel.
+Each site has at least two photos. Tap a panel photo to open the full-window gallery. Swipe horizontally, use the arrow buttons or keys, or select a thumbnail. Close with Escape or the × button to return to the same panel.
 
 ## Content
 
@@ -23,9 +23,9 @@ The assigned reading is Yuval Noah Harari, *Sapiens* (HarperCollins, 2018), pp. 
 | Freire-Lista et al., 2026 | Published laboratory study in *Heritage* | Physical measurements from twelve blocks at Saimaluu-Tash I help explain visibility and weathering. They cannot establish a total for the valley. |
 | Murujuga nomination, p. 177 | Comparative section in an Australian heritage submission | Gives the approximate number of individual engravings at Saimaluu-Tash. The Kyrgyz inventory counts stones. |
 | National history and archaeology portals | Public educational and archaeological records, some undated | Support local context and site inventories. The specialist survey is preferred where chronology is disputed. |
-| Silk Road Adventures | Travel gazetteer, secondary source | Approximate position of Kyrk-Deshik only. Muradova supplies the archaeological evidence. |
+| Silk Road Adventures | Travel gazetteer, secondary source | Photo archives and the approximate position of Kyrk-Deshik. Muradova supplies the archaeological evidence. |
 
-Each source link and its limitations are in the relevant entry. Photo credits and licences appear under each photograph and in assets/visual-credits.json.
+Each source link and its limitations are in the relevant entry. Photo credits link to the originals and their licences or source articles. The photographs from Silk Road Adventures require source attribution. Its Kyrk-Deshik article labels the two photographs at the level of the Butentau upland. See assets/visual-credits.json for the full list.
 
 ## Development
 

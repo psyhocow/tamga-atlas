@@ -128,7 +128,7 @@ function measure(){
 const viewer=$('#gallery'), stage=$('#photo-stage'), large=$('#photo-large');
 const strip=$('#thumbnails'), backPhoto=$('#photo-prev'), nextPhoto=$('#photo-next');
 const photoCount=photos=>photos.length===1?'1 photo':photos.length+' photos';
-const attribution=p=>`<a href="${p.source}" target="_blank" rel="noopener noreferrer">${p.author}</a> · <a href="${p.terms}" target="_blank" rel="noopener noreferrer">${p.license}</a> · resized, WebP`;
+const attribution=p=>`<a href="${p.source}" target="_blank" rel="noopener noreferrer">${p.author}</a> · <a href="${p.terms}" target="_blank" rel="noopener noreferrer">${p.publisher || p.license}</a> · ${p.publisher ? "WebP" : "resized, WebP"}`;
 let album=[], currentPhoto=0, swipe=null;
 
 function showPhoto(index){

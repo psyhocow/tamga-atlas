@@ -13,6 +13,7 @@ const {sites,sources,galleries}=vm.runInNewContext(read('assets/sites.js')+'\n;(
 assert.equal(new Set(sites.map(s=>s.id)).size,sites.length);
 assert.equal(new Set(sites.map(s=>s.country)).size,5);
 for (const s of sites){
+  assert(galleries[s.id]?.length >= 2, s.name+' needs at least two photos');
   assert(s.x>33&&s.x<99&&s.y>22&&s.y<64,s.name);
   assert(html.includes('id="'+s.icon+'"'),s.icon);
   assert(s.facts.length>=3 && s.facts.length<=4 && s.reading && s.relevance && s.refs.length,s.name);
@@ -24,6 +25,7 @@ for (const s of sites){
 }
 const credits=JSON.parse(read('assets/visual-credits.json')).photos;
 const seen=new Set();
+assert.equal(new Set(credits.map(p=>p.sourceUrl)).size,credits.length,'Duplicate photo source');
 for(const [id,photos] of Object.entries(galleries)){
   assert(sites.some(site=>site.id===id) && photos.length,id);
   for(const photo of photos){
@@ -32,7 +34,7 @@ for(const [id,photos] of Object.entries(galleries)){
     const credit=credits.find(c=>c.file===photo.src);
     assert(credit && credit.site===id && credit.author===photo.author &&
       credit.sourceUrl===photo.source && credit.caption===photo.caption &&
-      credit.licenseUrl===photo.terms && credit.license===photo.license,photo.src);
+      credit.publisher===photo.publisher && credit.licenseUrl===photo.terms && credit.license===photo.license,photo.src);
     const data=readFileSync(photo.src);
     assert.equal(data.toString('ascii',8,12),'WEBP');
     assert.equal(data.readUInt32LE(4)+8,data.length,photo.src);
