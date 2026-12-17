@@ -23,7 +23,7 @@ const sources = {
 const sites = [
   {
     id:'tamgaly', name:'Tamgaly', country:'Kazakhstan', region:'Chu-Ili Mountains · Almaty Region',
-    x:75.535, y:43.8033, icon:'sun', photo:'tanbaly-human-figures', caption:'Human figures at Tamgaly', credit:'Tokatosha', file:'Tamgaly_Petroglyphs_Human_Figures_Kazakhstan.jpg',
+    x:75.535, y:43.8033, icon:'sun', 
     facts:[
       'People carved about 5,000 images in this gorge, also known as Tanbaly. The earliest date to the second half of the second millennium BCE.',
       'Bronze Age artists carved sun-headed figures, hunters, chariots and wild animals. Early Iron Age carvings make up the largest group.',
@@ -83,7 +83,7 @@ const sites = [
   },
   {
     id:'terekty-aulie',name:'Terekty Aulie',country:'Kazakhstan',region:'Ulytau Region · Central Kazakhstan',
-    x:68.62,y:48.2111,icon:'horse',photo:'terekty-aulie-licensed',caption:'Rock carvings at Terekty Aulie',credit:'Yakov Fedorov',file:'Terekti-Aulie_1.jpg',
+    x:68.62,y:48.2111,icon:'horse',
     facts:[
       'About 300 images survive on 27 granite surfaces across the hilltops.',
       'Horses appear most often. Artists also carved camels, deer, birds and goats.',
@@ -124,16 +124,184 @@ const sites = [
   },
   {
     id:'arpaozen',name:'Arpaozen',country:'Kazakhstan',region:'Karatau Range · Turkestan Region',
-    x:68.2167,y:43.65,icon:'cart',detail:true,photo:'arpaozen-licensed',caption:'Engravings at Arpaozen',credit:'Coopypasted',file:'Петроглифы_Арпаозен_крупно.jpg',
+    x:68.2167,y:43.65,icon:'cart',detail:true,
     facts:['Over 30 groups of petroglyphs contain roughly 5,000 carvings.','Archaeologists have recorded 20 ancient settlements nearby.','More than 80 burial grounds form part of the same landscape.'],
     reading:'The Karatau galleries include wheeled vehicles. Comparing them with other finds helps historians study how people and goods moved through the mountains.',
     relevance:'The valley connects the Syr Darya basin with the steppe. Protecting the settlements alongside the galleries helps preserve evidence of that connection.',refs:['kar']
   },
   {
     id:'sauyskandyk',name:'Sauyskandyk',country:'Kazakhstan',region:'Karatau Range · Southern Kazakhstan',
-    x:67.6667,y:43.8,icon:'sign',detail:true,photo:'sauyskandyk-licensed',caption:'Engravings at Sauyskandyk',credit:'Coopypasted',file:'Петроглифы_Сауыскандык.jpg',
+    x:67.6667,y:43.8,icon:'sign',detail:true,
     facts:['More than 3,000 carvings line the Bala Sauyskandyk stream.','Burial mounds stand near the rock art.','Researchers have also identified structures used for rituals.'],
     reading:'The nearby structures suggest that some people visited for ceremonies. The reason for making each individual image remains uncertain.',
     relevance:'Comparing the stream with nearby Arpaozen helps researchers in southern Kazakhstan study how communities used watercourses and mountain valleys.',refs:['kar']
   }
 ];
+
+// Local gallery metadata also works when the atlas opens directly from disk.
+const galleries = {
+  "tamgaly": [
+    {
+      "src": "assets/photos/tanbaly-human-figures.webp",
+      "caption": "Human figures at Tamgaly",
+      "author": "Tokatosha",
+      "source": "https://commons.wikimedia.org/wiki/File:Tamgaly_Petroglyphs_Human_Figures_Kazakhstan.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "src": "assets/photos/tanbaly-sun-figure.webp",
+      "caption": "A sun-headed figure with a ring of rays",
+      "author": "Tokatosha",
+      "source": "https://commons.wikimedia.org/wiki/File:Sun_God_at_Tamgaly_Petroglyphs.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "src": "assets/photos/tanbaly-main.webp",
+      "caption": "A wide view of the main rock-art panel",
+      "author": "Stomac",
+      "source": "https://commons.wikimedia.org/wiki/File:Tamgaly_main_petroglyph.jpg",
+      "license": "CC BY-SA 3.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+      "src": "assets/photos/tamgaly-dancers.webp",
+      "caption": "A row of human figures with outstretched arms",
+      "author": "Tokatosha",
+      "source": "https://commons.wikimedia.org/wiki/File:Tamgaly_Petroglyphs_Dancing_People.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "src": "assets/photos/tamgaly-hunt.webp",
+      "caption": "Hunting scene with overlapping animal figures",
+      "author": "Ken and Nyetta",
+      "source": "https://commons.wikimedia.org/wiki/File:Complex_hunting_scene_in_a_bronze_age_petroglyph_at_Tamgaly%2C_Kazakhstan.jpg",
+      "license": "CC BY 2.0",
+      "terms": "https://creativecommons.org/licenses/by/2.0"
+    },
+    {
+      "src": "assets/photos/tamgaly-gorge.webp",
+      "caption": "The ravine where the carvings are found",
+      "author": "Kiwiodysee",
+      "source": "https://commons.wikimedia.org/wiki/File:Tamgaly_Ravine_Panorama.JPG",
+      "license": "CC BY-SA 3.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  ],
+  "terekty-aulie": [
+    {
+      "src": "assets/photos/terekty-aulie-licensed.webp",
+      "caption": "Terekty Aulie rock art, Kazakhstan",
+      "author": "Yakov Fedorov",
+      "source": "https://commons.wikimedia.org/wiki/File:Terekti-Aulie_1.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "src": "assets/photos/terekty-aulie-detail.webp",
+      "caption": "A closer look at the weathered lines on the granite",
+      "author": "Yakov Fedorov",
+      "source": "https://commons.wikimedia.org/wiki/File:Terekti-Aulie_2.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  ],
+  "arpaozen": [
+    {
+      "src": "assets/photos/arpaozen-licensed.webp",
+      "caption": "Arpaozen petroglyphs, Kazakhstan",
+      "author": "Coopypasted",
+      "source": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%B5%D1%82%D1%80%D0%BE%D0%B3%D0%BB%D0%B8%D1%84%D1%8B_%D0%90%D1%80%D0%BF%D0%B0%D0%BE%D0%B7%D0%B5%D0%BD_%D0%BA%D1%80%D1%83%D0%BF%D0%BD%D0%BE.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "src": "assets/photos/arpaozen-landscape.webp",
+      "caption": "An engraved rock overlooking the Kelinshektau mountains",
+      "author": "Coopypasted",
+      "source": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%B5%D1%82%D1%80%D0%BE%D0%B3%D0%BB%D0%B8%D1%84%D1%8B_%D0%90%D1%80%D0%BF%D0%B0%D0%BE%D0%B7%D0%B5%D0%BD_%D0%B2_%D0%BB%D0%B0%D0%BD%D0%B4%D1%88%D0%B0%D1%84%D1%82%D0%B5.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  ],
+  "sauyskandyk": [
+    {
+      "src": "assets/photos/sauyskandyk-licensed.webp",
+      "caption": "Sauyskandyk petroglyphs, Kazakhstan",
+      "author": "Coopypasted",
+      "source": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%B5%D1%82%D1%80%D0%BE%D0%B3%D0%BB%D0%B8%D1%84%D1%8B_%D0%A1%D0%B0%D1%83%D1%8B%D1%81%D0%BA%D0%B0%D0%BD%D0%B4%D1%8B%D0%BA.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  ],
+  "saimaluu-tash": [
+    {
+      "src": "assets/photos/saimaluu-tash-horns.webp",
+      "caption": "Curved horns and angular bodies on dark stone",
+      "author": "Lymantria",
+      "source": "https://commons.wikimedia.org/wiki/File:Saimaluu-Tash_petroglyph_11.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "src": "assets/photos/saimaluu-tash-herd.webp",
+      "caption": "A group of horned animals on a single stone",
+      "author": "Lymantria",
+      "source": "https://commons.wikimedia.org/wiki/File:Saimaluu-Tash_petroglyph_04.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "src": "assets/photos/saimaluu-tash-figures.webp",
+      "caption": "Figures and curved lines across a flat slab",
+      "author": "Lymantria",
+      "source": "https://commons.wikimedia.org/wiki/File:Saimaluu-Tash_petroglyph_07.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "src": "assets/photos/saimaluu-tash-outlines.webp",
+      "caption": "Animal outlines on a fractured rock",
+      "author": "Lymantria",
+      "source": "https://commons.wikimedia.org/wiki/File:Saimaluu-Tash_petroglyph_14.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  ],
+  "sarmishsay": [
+    {
+      "src": "assets/photos/sarmishsay-panel.webp",
+      "caption": "Engravings on a dark boulder in the gorge",
+      "author": "Relisa Granovskaya",
+      "source": "https://commons.wikimedia.org/wiki/File:2023.03.20_Sarmishsay_003.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "src": "assets/photos/sarmishsay-cattle.webp",
+      "caption": "Cattle carved on a vertical rock face",
+      "author": "Carpodacus",
+      "source": "https://commons.wikimedia.org/wiki/File:Oxes_in_Sarmysh.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "src": "assets/photos/sarmishsay-horns.webp",
+      "caption": "An animal with large curling horns",
+      "author": "Stephanieadams99",
+      "source": "https://commons.wikimedia.org/wiki/File:Petroglyph_of_an_animal.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "src": "assets/photos/sarmishsay-cliff.webp",
+      "caption": "Carved figures high on the cliff face",
+      "author": "Relisa Granovskaya",
+      "source": "https://commons.wikimedia.org/wiki/File:2023.03.20_Sarmishsay_013.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  ]
+};

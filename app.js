@@ -125,8 +125,78 @@ function measure(){
     s.nameHeight=s.pin.lastElementChild.offsetHeight;
   }
 }
+const viewer=$('#gallery'), stage=$('#photo-stage'), large=$('#photo-large');
+const strip=$('#thumbnails'), backPhoto=$('#photo-prev'), nextPhoto=$('#photo-next');
+const photoCount=photos=>photos.length===1?'1 photo':photos.length+' photos';
+const attribution=p=>`<a href="${p.source}" target="_blank" rel="noopener noreferrer">${p.author}</a> · <a href="${p.terms}" target="_blank" rel="noopener noreferrer">${p.license}</a> · resized, WebP`;
+let album=[], currentPhoto=0, swipe=null;
+
+function showPhoto(index){
+  currentPhoto=(index+album.length)%album.length;
+  const p=album[currentPhoto];
+  large.alt=p.caption;
+  large.src=p.src;
+  $('#gallery-count').textContent=(currentPhoto+1)+' / '+album.length;
+  $('#photo-info').innerHTML=`<div>${p.caption}</div>${attribution(p)}`;
+  for(const [i,button] of Array.from(strip.children).entries()){
+    button.setAttribute('aria-current',String(i===currentPhoto));
+  }
+  const thumb=strip.children[currentPhoto];
+  strip.scrollLeft=thumb.offsetLeft-(strip.clientWidth-thumb.offsetWidth)/2;
+}
+function openPhotos(site,photos){
+  album=photos;
+  $('#gallery-name').textContent=site.name;
+  strip.hidden=backPhoto.hidden=nextPhoto.hidden=album.length===1;
+  strip.replaceChildren(...album.map((photo,i)=>{
+    const button=document.createElement('button');
+    button.setAttribute('aria-label','Photo '+(i+1)+', '+photo.caption);
+    const thumb=new Image();
+    thumb.alt='';
+    thumb.src=photo.src;
+    button.append(thumb);
+    button.onclick=()=>showPhoto(i);
+    return button;
+  }));
+  viewer.showModal();
+  showPhoto(0);
+}
+$('#gallery-close').onclick=()=>viewer.close();
+viewer.addEventListener('close',()=>{swipe=null});
+backPhoto.onclick=()=>showPhoto(currentPhoto-1);
+nextPhoto.onclick=()=>showPhoto(currentPhoto+1);
+viewer.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  const destinations={ArrowLeft:currentPhoto-1,ArrowRight:currentPhoto+1,Home:0,End:album.length-1};
+  if(Object.hasOwn(destinations,e.key)){
+    e.preventDefault();
+    showPhoto(destinations[e.key]);
+    if(strip.contains(e.target))strip.children[currentPhoto].focus({preventScroll:true});
+  }
+});
+stage.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary){swipe=null;return}
+  if(e.button!==0||e.target.closest('button')||album.length<2)return;
+  swipe={id:e.pointerId,x:e.clientX,y:e.clientY};
+  stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener('pointercancel',()=>{swipe=null});
+stage.addEventListener('pointerup',e=>{
+  if(swipe?.id!==e.pointerId)return;
+  const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
+  swipe=null;
+  if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3)showPhoto(currentPhoto+(dx<0?1:-1));
+});
+
 function panelContent(s) {
-  const photo=s.photo?'<figure><img src="assets/photos/'+s.photo+'.webp" alt="'+s.caption+'" draggable="false"><figcaption>'+s.caption+' · <a href="https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(s.file)+'">'+s.credit+'</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · resized, WebP</figcaption></figure>':'';
+  const photos=galleries[s.id];
+  const photo=photos ? `<figure>
+    <button class="photo-open" aria-haspopup="dialog" aria-label="Open ${s.name} gallery, ${photoCount(photos)}">
+      <img src="${photos[0].src}" alt="${photos[0].caption}" draggable="false">
+      <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M4 15v5h5m6 0h5v-5"/></svg>${photoCount(photos)}</span>
+    </button>
+    <figcaption>${photos[0].caption} · ${attribution(photos[0])}</figcaption>
+  </figure>` : '';
   const refs=s.refs.map(k=>{
     const [label,link,note]=sources[k];
     return '<p><a href="'+link+'">'+label+'</a><small>'+note+'</small></p>';
@@ -146,6 +216,7 @@ function panelContent(s) {
     '<details><summary>CS-2603 · Group credits</summary><p><b>History of Kazakhstan</b><br>Seminar 1 · Part 2 · Task 1</p><p>Yeskendir Kambar<br>Yegor Shevnin<br>Anatoliy Kaliyev<br>Amina Syrlybayeva</p>'+
     '<p><b>AI disclosure</b><br>We used ChatGPT (Codex) to compare our research notes with published sources, draft and organise the English entries, and design, code and test the interactive map.</p></details>';
   for(const a of article.querySelectorAll('a')){a.target='_blank';a.rel='noopener noreferrer'}
+  if(photos) article.querySelector('.photo-open').onclick=()=>openPhotos(s,photos);
   article.scrollTop=0;
 }
 
@@ -328,6 +399,7 @@ function choose(site,update=true,center=false){
   }
 }
 function readHash(){
+  if(viewer.open)viewer.close();
   const id=location.hash.slice(1).toLowerCase().replace(/^tanbaly$/,'tamgaly');
   const site=sites.find(s=>s.id===id)||null;
   if(site!==selected){
@@ -407,6 +479,7 @@ map.addEventListener('dblclick',e=>{
   if(!e.target.closest('button,#directory'))zoom(z*1.65,...focusPoint(e));
 });
 window.addEventListener('keydown',e=>{
+  if(viewer.open)return;
   if(e.key==='Escape'&&selected){choose(null);return}
   if(e.metaKey||e.ctrlKey||e.altKey||panel.contains(e.target))return;
   const arrows={ArrowDown:[0,-1],ArrowUp:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};

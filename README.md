@@ -6,6 +6,8 @@ The regional view represents all 12 sites. Nearby markers merge into a numbered 
 
 Drag the map, pinch or scroll to zoom, or use the zoom buttons. With the map focused, arrow keys move it, plus and minus zoom, and Home restores the overview. Escape closes a menu or entry. Links such as [Tamgaly](https://map.shevn.in/#tamgaly) open the corresponding entry.
 
+Tap a panel photo to open the full-window gallery. Swipe horizontally, use the arrow buttons or keys, or select a thumbnail. Close with Escape or the × button to return to the same panel.
+
 ## Content
 
 Group CS-2603 — Yeskendir Kambar, Yegor Shevnin, Anatoliy Kaliyev and Amina Syrlybayeva. ChatGPT (Codex) helped compare the supplied research with published sources, draft English entries and implement and test the map.
@@ -29,7 +31,7 @@ Each source link and its limitations are in the relevant entry. Photo credits an
 
 Open index.html directly in a browser. There is no server dependency, build step, tracking or third-party map request. The earlier journal data in browser storage remains untouched. Edit the reviewed records and sources in assets/sites.js. The earlier assets/sites.json sample dataset, Kazakhstan-only SVG and refinements stylesheet are not loaded.
 
-Run `node tools/validate.mjs` after editing. The map uses local fonts and photographs from the original atlas. Cormorant Garamond and Manrope are distributed with SIL Open Font License texts in assets/fonts.
+Run `node tools/validate.mjs` after editing. Photographs are hosted locally. Keep the galleries in assets/sites.js in sync with assets/visual-credits.json so attribution works offline. Cormorant Garamond and Manrope are distributed with SIL Open Font License texts in assets/fonts.
 
 To regenerate the WebP map, install Pillow and NumPy and unpack the [Natural Earth](https://www.naturalearthdata.com/) public-domain 1:50m shapefiles for Admin 0 Countries, Lakes and Rivers + Lake Centerlines in one folder. Use `python3 tools/build-map.py /path/to/shapes`. The paper texture is deterministic. The country identifiers in the script follow the record order of the supplied Natural Earth dataset. Verify those identifiers when changing dataset versions.
 
